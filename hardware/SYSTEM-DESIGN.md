@@ -7,33 +7,32 @@ Guest presses an item key to add one; pressing it again increases quantity. UNDO
 Use a fixed, sealed electronic spine with a replaceable membrane overlay. Printed pages are passive and carry no conductors across a moving hinge. This avoids flex fatigue. Start with a compact 4–6 page booklet/card. Membrane supplier must provide overlay material, circuit construction, spacer stack, dome type, tail stiffener, connector pitch, contact resistance, actuation force, bounce, cycle life and spill limitations.
 
 ## Controller and radio
-Candidate MCU: ESP32-C3 module with integrated 2.4 GHz Wi-Fi/BLE. Prototype uses Wi-Fi on a dedicated restaurant LAN/VLAN to a local hub. Internet is not part of the order path. Disable BLE in normal operation unless a controlled service procedure needs it. This is a prototype transport choice; range, coexistence and power must be measured. A future sub-GHz design requires a separate gateway and target-country frequency/power validation. Do not assume one frequency is legal everywhere.
+Use Espressif ESP32-C3-MINI-1 as the prototype controller with 2.4 GHz Wi-Fi to a dedicated restaurant LAN/VLAN and local hub. Internet is not part of the order path. Disable BLE in normal operation unless controlled service requires it. Respect the module antenna keep-out and reference layout; validate range and coexistence in the final enclosure. A future sub-GHz design requires a separate gateway and target-country frequency/power validation.
 
-Use TLS or an independently reviewed authenticated protocol. Each menu has unique identity bound to one restaurant. Use secure-element-backed authentication and message integrity. Assess secure boot and flash encryption on the selected MCU alongside the secure element; neither replaces the other.
+## Input architecture
+The MCU uses GPIO4/GPIO5 for one 3.3V I2C bus. A TI TCA9535 16-bit expander reads six item keys, UNDO, SEND and the normally-closed tamper loop. Each membrane key is an independent contact to ground with a defined external pull-up. This avoids routing eight separate button signals into MCU strapping/debug pins. OLED, MAX17048 and ATECC608C share the I2C bus only after address, capacitance and timing checks. Start at 100 kHz for prototype validation.
 
 ## Secure element
-Candidate: Microchip ATECC608B family. Confirm exact suffix, package, supported library and provisioning flow at schematic freeze. Generate unique per-device credentials during controlled factory provisioning. Private key material must not be exported. Hub enrollment binds device ID to restaurant ID. Never use a universal fleet key.
+Use Microchip ATECC608C for a new design; do not select ATECC608B because Microchip marks B NRND and recommends C for new designs. Confirm exact suffix/package and choose TrustCUSTOM or TrustFLEX provisioning profile with Microchip/distributor. Generate unique device credentials in controlled factory provisioning. Private key material must not be exported. Hub enrollment binds device ID to restaurant ID. Never use a universal fleet key.
 
 ## Display and controls
-Prototype display: 1.3-inch monochrome 128x64 SSD1306-compatible I2C OLED module. Qualify brightness, viewing angle, lifetime, temperature and sleep current before production. Firmware dims/sleeps after inactivity and wakes on key press.
+Prototype display: 1.3-inch monochrome 128x64 SSD1306-compatible I2C OLED module. Qualify brightness, viewing angle, lifetime, temperature and sleep current. Firmware dims/sleeps after inactivity and wakes on key press. Eight controls remain: six item keys, UNDO and SEND. No hidden gestures.
 
-Eight zones: six item keys, UNDO, SEND. Do not add hidden gestures. Test whether SEND should be a single press with visible pending state or a review-then-send interaction; choose from observed usability tests, not assumption.
-
-## Power
-One protected 1-cell Li-ion 18650 pack in a secured, staff-serviceable compartment. Cell must be traceable and have documented protection. Candidate charger/power-path family: TI BQ2407x or reviewed equivalent. Engineer must select exact variant, calculate thermal/current limits and review the current datasheet. Include input protection, reverse-polarity/short protection, battery gauge, low-voltage warning and safe cutoff. No exposed cell contacts. Guests cannot access battery door. Staff replace/charge at a service station. Brownout must not corrupt queued or acknowledged orders.
+## Power architecture
+Use one protected 1-cell Li-ion 18650 pack in a secured staff-serviceable compartment. Candidate charger/power-path IC: TI BQ24074. It is a 1-cell linear charger with dynamic power path; calculate charge current, thermal rise and enclosure temperature from the selected input and battery. The system rail is not assumed to be a regulated 3.3V output: add a low-quiescent-current 3.3V buck-boost regulator sized for ESP32 Wi-Fi peak current and the actual load profile. Candidate fuel gauge: MAX17048. Include input protection, cell temperature monitoring where required by the cell/charger design, undervoltage handling and safe cutoff. No exposed cell contacts. Guests cannot access the battery door. Staff charge/replace at a service station.
 
 ## Tamper and theft controls
-- Normally-closed enclosure/tether loop switch with defined bias and debounce.
+- Normally-closed enclosure/tether loop input through TCA9535 with external pull-up and ESD-aware routing.
 - Tamper event persists in nonvolatile storage and clears only through authenticated owner/technician service.
 - Short tether or dock with safe emergency release; test child safety, trip risk and cleaning.
 - A disconnected/offline tamper event cannot be reported until reconnect.
 - No GPS/SIM tracking in prototype one. Heartbeat expiry is a security lock, not location tracking.
 
-## Board partition and layout review
-Prototype can use one controller PCB plus a separate membrane tail. PCB review must cover antenna keep-out/ground plane, battery current path and thermal rise, ESD on exposed lines, I2C pull-ups, test pads, keyed battery connector, strain relief, enclosure ingress and condensation. Provisioning pads must be disabled/locked after factory setup. Verify every GPIO against the exact module datasheet before routing.
+## PCB layout requirements
+Use a 4-layer PCB as the preferred starting point, subject to engineering review. Place ESP32-C3 module at a board edge with its antenna keep-out respected and no copper/components in the specified zone. Keep switching/charger noise and battery current loops away from the antenna and I2C. Use a continuous ground reference, short I2C routes, local decoupling, ESD protection on USB-C and tether interfaces, test pads for rails/reset/UART/I2C, keyed battery connector and strain relief. Final stack-up, copper, clearances and thermal layout must follow module and IC datasheets.
 
 ## Hub interface contract
 Menu sends protocol version, device ID, menu version, table assignment token, monotonic counter, unique order UUID, item IDs/quantities and authenticated integrity tag. Hub checks registration, revocation, tamper, table assignment, menu version, prices and replay state. Hub atomically persists order, counter and deduplication record before ACK. If ACK is lost, retry the same UUID; hub returns the original result, not a second order. Hub owns authoritative prices; confirmed orders retain immutable price snapshots. If menu catalogue is stale, refresh before send.
 
 ## Known limits
-Wi-Fi range and battery runtime are unknown until measured in the actual restaurant. Component proposals are not a certified product. Secure-element suffix, antenna, cell, charger and PCB layout require engineer review and supplier datasheets. Do not represent the prototype as theft-proof, waterproof or commercially certified.
+Wi-Fi range and battery runtime are unknown until measured in the actual restaurant. Component proposals are not a certified product. Exact secure-element configuration, regulator, battery cell, charger values and PCB layout require engineer review and supplier datasheets. Do not represent the prototype as theft-proof, waterproof or commercially certified.
