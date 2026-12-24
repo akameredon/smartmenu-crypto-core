@@ -1,0 +1,18 @@
+Audit date: 2026-12-24
+
+kicad-cli version
+9.0.9
+
+Succeeded:
+kicad-cli sch export svg --output build/evidence/SmartMenu_EVT-A.svg hardware/kicad/SmartMenu_EVT-A.kicad_sch
+kicad-cli sch export netlist --format kicadsexpr --output build/evidence/SmartMenu_EVT-A.net hardware/kicad/SmartMenu_EVT-A.kicad_sch
+
+Schematic load/export verification:
+- KiCad 9.0.9 loads the existing file.
+- SVG output was generated.
+- Netlist export was generated.
+
+Electrical release limitation:
+- KiCad 9 CLI in this environment does not expose an ERC subcommand.
+- ERC and PCB DRC require the native KiCad 9 CLI/UI workflow or a compatible installed release with the required batch actions.
+- No PCB source exists, so PCB DRC cannot run yet.
