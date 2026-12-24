@@ -1,23 +1,27 @@
-# SmartMenu art cards
+# SmartMenu
 
-Paper order cards for lounges, hotels and restaurants. No phones.
+SmartMenu is a low-friction printed restaurant menu with integrated tactile selection buttons and a local restaurant hub. Guests need no phone, app, QR code, mobile data or internet connection.
 
-## Print
-- `print/order-cards.pdf`: 40 numbered cards (No. 0001–0040), 4 per A4 page, A6 each
-- `print/boss-count-sheet.pdf`: one A4 sheet per day
+## Existing printable-card workflow
+The original paper order-card prototype is preserved in `print/`. It remains a separate low-cost fallback, not the electronic menu.
 
-Use art card (about 300gsm), print at 100% size, cut along the dotted lines and perforate the guest stub.
+## Electronic menu security foundation
+- Per-device identity bound to one restaurant.
+- One-time challenge-response authentication.
+- Hub-side revocation for missing or stolen menus.
+- Tamper latch requiring owner-authorised service to clear.
+- Fail-closed menu gate when authenticated hub heartbeats expire.
+- HMAC-authenticated order packets, monotonic counters and duplicate order-ID rejection.
+- Standard-library automated tests.
 
-## Use
-1. Waiter gives the guest a card, or shades it for them.
-2. Waiter writes the total on the card and the stub. The guest keeps the stub.
-3. Bar gives only what is shaded and signs "Given by".
-4. Boss collects the cards, checks that no number is missing, and counts stock and money.
+Run tests:
+```sh
+cd security && python3 -m unittest -v
+```
 
-A cancelled card is crossed out and returned, never thrown away.
+## Important boundary
+This is an executable reference security core, not production-ready embedded firmware or a complete POS. It does not yet drive a radio, switch matrix, display, battery monitor, tether sensor or physical secure element. Production devices need per-device keys in a secure element, signed firmware and a regulator-approved radio. The hub must persist revocations, counters and accepted order IDs before acknowledging orders.
 
-## Change food, prices or numbers
-Edit `print/make_cards.py`, then run `python3 print/make_cards.py 41` to start at No. 0041.
-Needs Python with Playwright and Chromium.
+Without an authenticated hub, electronic ordering locks. Printed text remains readable; no system can remotely erase ink from a stolen paper menu. A powered-off menu cannot be live-tracked without a separate tracker, intentionally excluded from the low-cost first prototype.
 
-Food, prices and names are examples.
+See `docs/SECURITY-AND-HARDWARE-PLAN.md` for the engineering plan and acceptance checklist.
