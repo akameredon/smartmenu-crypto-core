@@ -1,0 +1,37 @@
+Reference,Part / interface,Signal / pin,Net,Notes
+U1,ESP32-C3-MINI-1,3V3,3V3,Power from buck-boost
+U1,ESP32-C3-MINI-1, GND,GND,Continuous ground reference
+U1,ESP32-C3-MINI-1,GPIO4,SDA,I2C bus
+U1,ESP32-C3-MINI-1,GPIO5,SCL,I2C bus
+U1,ESP32-C3-MINI-1,GPIO18,USB_D-,USB-C service only; confirm module pin mapping
+U1,ESP32-C3-MINI-1,GPIO19,USB_D+,USB-C service only; confirm module pin mapping
+U2,TCA9535, VCC,3V3,Address A0/A1/A2 tied low
+U2,TCA9535,SDA,SDA,I2C address 0x20
+U2,TCA9535,SCL,SCL,I2C address 0x20
+U2,TCA9535,P0.0,KEY_ITEM_1,Active low; external pull-up
+U2,TCA9535,P0.1,KEY_ITEM_2,Active low; external pull-up
+U2,TCA9535,P0.2,KEY_ITEM_3,Active low; external pull-up
+U2,TCA9535,P0.3,KEY_ITEM_4,Active low; external pull-up
+U2,TCA9535,P0.4,KEY_ITEM_5,Active low; external pull-up
+U2,TCA9535,P0.5,KEY_ITEM_6,Active low; external pull-up
+U2,TCA9535,P0.6,KEY_UNDO,Active low; external pull-up
+U2,TCA9535,P0.7,KEY_SEND,Active low; external pull-up
+U2,TCA9535,P1.0,TAMPER_NC,Normally-closed loop; open = tamper
+U3,ATECC608C,SDA,SDA,Unique per-device key provisioning
+U3,ATECC608C,SCL,SCL,Confirm selected package and pinout before capture
+U4,OLED_128x64,SDA,SDA,Confirm module voltage and connector pinout
+U4,OLED_128x64,SCL,SCL,Confirm module voltage and connector pinout
+U5,MAX17048,SDA,SDA,Confirm address and alert pin use
+U5,MAX17048,SCL,SCL,Shared I2C bus
+U6,BQ24074,IN,USB_5V,USB-C VBUS through protection
+U6,BQ24074,BAT,BAT+,Protected 1S cell
+U6,BQ24074,SYS,SYS_RAW,Power-path output
+U7,3V3_BUCK_BOOST,IN,SYS_RAW,Exact IC intentionally TBD pending load and efficiency measurements
+U7,3V3_BUCK_BOOST,OUT,3V3,3.3 V rail; transient target >=600 mA
+J1,BATTERY,1,BAT+,Protected cell positive
+J1,BATTERY,2,GND,Protected cell negative
+J2,USB_C,VBUS,USB_5V,Staff-only service/charging
+J2,USB_C,GND,GND,ESD protection required
+J3,KEYPAD_FPC,1-8,KEY_ITEM_1..KEY_SEND,Membrane switch tail; connector and pin order to be frozen
+J4,TAMPER_LOOP,1,TAMPER_NC,Normally closed
+J5,OLED,1-4,3V3/GND/SCL/SDA,Module-specific pin order to verify
