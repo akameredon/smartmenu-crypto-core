@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e1116">
 <title>SmartMenu · Demo</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-<header><div><h1>SmartMenu</h1><span class="note" id="table"></span></div><span class="tag">DEMO</span></header>
-<nav><button data-view="menu">Menu</button><button data-view="kitchen">Kitchen</button></nav>
-<main><section id="menu"></section><section id="kitchen" hidden></section></main>
-<button id="bar" hidden></button>
-<dialog id="pay"><div id="pay-body"></div></dialog>
+<h1>SmartMenu <small>DEMO</small></h1>
+<main id="view"></main>
+<nav>
+  <button data-tab="waiter">🧑‍🍳 Waiter</button>
+  <button data-tab="bar">🍹 Bar</button>
+  <button data-tab="guest">🙂 Guest</button>
+  <button data-tab="boss">📊 Boss</button>
+</nav>
 <script src="src/core.js"></script>
 <script src="src/app.js"></script>
 </body>

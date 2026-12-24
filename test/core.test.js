@@ -1,21 +1,32 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { total, quote, createOrder, advance } = require('../src/core.js');
+const S = require('../src/core.js');
 
-test('totals the cart', () => assert.equal(total({ jollof: 2, zobo: 1 }), 10000));
-test('rejects unknown items and bad quantities', () => {
-  assert.throws(() => total({ pizza: 1 }));
-  assert.throws(() => total({ zobo: -1 }));
+const funded = () => S.load(S.newState(), '1', 10000, 'Ada');
+
+test('paying takes money from the card and stock from the shelf', () => {
+  const s = S.sell(funded(), '1', { jollof: 2 }, 'Ada');
+  assert.equal(s.cards['1'], 1000);
+  assert.equal(s.stock.jollof, S.START_STOCK - 2);
 });
-test('quotes round up', () => {
-  assert.equal(quote(10000, 'USDT'), '6.67');
-  assert.equal(quote(1500, 'USDT'), '1.00');
-  assert.throws(() => quote(100, 'DOGE'));
+test('cannot spend more than the card holds', () => {
+  assert.throws(() => S.sell(funded(), '1', { fish: 2 }, 'Ada'), /Not enough money/);
 });
-test('order moves to Served and stays there', () => {
-  let o = createOrder({ suya: 1 }, 'BTC', '4', 1);
-  assert.equal(o.naira, 3500);
-  o = advance(advance(advance(o)));
-  assert.equal(o.status, 'Served');
+test('rejects empty orders and bad amounts', () => {
+  assert.throws(() => S.sell(funded(), '1', {}, 'Ada'));
+  assert.throws(() => S.load(S.newState(), '1', -5, 'Ada'));
 });
-test('empty cart cannot be ordered', () => assert.throws(() => createOrder({}, 'USDT', '1', 1)));
+test('cancel returns money and stock and is recorded', () => {
+  const s = S.cancel(S.sell(funded(), '1', { zobo: 1 }, 'Ada'), 1);
+  assert.equal(s.cards['1'], 10000);
+  assert.equal(s.stock.zobo, S.START_STOCK);
+  assert.equal(S.report(s).Ada.cancelled, 1);
+});
+test('a given order cannot be cancelled', () => {
+  const s = S.serve(S.sell(funded(), '1', { zobo: 1 }, 'Ada'), 1);
+  assert.throws(() => S.cancel(s, 1));
+});
+test('stock count shows what is missing', () => {
+  const s = S.sell(funded(), '1', { water: 1 }, 'Ada');
+  assert.equal(S.missing(s, 'water', 17), 2);
+});

@@ -1,24 +1,23 @@
 # SmartMenu
 
-A phone menu for restaurants: the guest orders from the table, pays in crypto, and the order shows on the kitchen screen.
+Art-card ordering for lounges, hotels and restaurants, made for a waiter's phone.
 
-**Status: demo.** Payments are simulated. No wallet is connected, no money moves, and the coin rates are fixed samples.
+**Status: demo.** Orders and card money are saved in one browser only. There are no logins, so it must not be used with real money.
+
+## How it works
+1. **Waiter:** tap your name, the guest's card, the food, then PAY.
+2. **Bar:** give only what is on the list, then tap Given.
+3. **Guest:** tap your card to see your money and what you bought.
+4. **Boss:** see each waiter's sales, cash and cancels, then count the stock to find what is missing.
 
 ## Run it
-Open `index.html` in a browser. No install or build step. Add `?table=7` to the address to set the table number.
+Open `index.html`. No install or build step. Test with `node --test`.
 
-Test: `node --test`
-
-## What works
-- Menu by category, cart and naira total
-- USDT / BTC / ETH quote at checkout
-- Kitchen view: Paid → Preparing → Served
-
-## Not built yet
-- Real payments through a licensed payment provider, verified on a server
-- Live exchange rates
-- Shared backend (orders are currently saved only in one browser)
-- Restaurant login, menu editor, table QR codes
+## Before real use
+- Shared server so every phone sees the same data
+- Staff PINs and separate access for waiter, bar and boss
+- Printed cards with secure QR or NFC
+- Verified payments (card, transfer, crypto) through a licensed provider
 
 ## Layout
-`src/core.js` business logic · `src/app.js` screen logic · `src/style.css` styling · `test/` tests
+`src/core.js` rules · `src/app.js` screens · `src/style.css` look · `test/` tests
