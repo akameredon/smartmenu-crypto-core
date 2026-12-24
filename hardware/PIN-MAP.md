@@ -1,29 +1,45 @@
-# SmartMenu controller pin map — preliminary
+# SmartMenu controller pin map — revised schematic proposal
 
-Target module: ESP32-C3-MINI-1. GPIO assignments below are a proposal, not a released schematic. Check exact module pinout, strapping pins, flash connections, USB/JTAG and board routing before PCB layout.
+Target module: Espressif ESP32-C3-MINI-1. This revision removes individual button wiring from MCU GPIOs and uses a TCA9535 16-bit I2C expander. This reduces pin pressure and avoids using ESP32-C3 strapping pins for menu keys.
 
-| Function | Proposed GPIO | Notes |
-|---|---:|---|
-| Membrane K1 | GPIO0 | Active-low input, defined pull-up |
-| Membrane K2 | GPIO1 | Active-low input |
-| Membrane K3 | GPIO2 | Check boot-strapping constraints |
-| Membrane K4 | GPIO3 | Active-low input |
-| Membrane K5 | GPIO4 | Active-low input |
-| Membrane K6 | GPIO5 | Active-low input |
-| UNDO | GPIO6 | Active-low input |
-| SEND | GPIO7 | Active-low input |
-| OLED SDA | GPIO8 | I2C; verify module routing |
-| OLED SCL | GPIO9 | I2C; verify module routing and boot implications |
-| Tamper loop | GPIO10 | Normally-closed loop; bias and ESD protection required |
-| Fuel gauge alert | Optional GPIO18 | Only if available on selected module and board |
-| UART test | Board-specific | Expose test pads without conflicting with USB/JTAG/boot pins |
+| ESP32-C3 signal | Connection | Notes |
+|---|---|---|
+| GPIO4 | I2C_SDA | Shared by TCA9535, ATECC608C, OLED and MAX17048; pull-ups to 3V3 only |
+| GPIO5 | I2C_SCL | Shared I2C bus; start at 100 kHz until bus capacitance/timing verified |
+| 3V3 | Logic rail | From reviewed low-IQ buck-boost regulator; decouple at each IC |
+| GND | Common ground | Continuous reference plane; review return currents and RF layout |
+| GPIO18/19 | Reserved | USB D-/D+ functions; do not allocate in this revision |
+| GPIO0/1/2/3/6/7/8/9/10 | Reserved / test only | Avoid accidental strap or debug conflicts; allocate only after schematic review |
+| EN | Reset/power enable | Defined pull-up and reset network per Espressif reference design; never float |
+| TXD0/RXD0 | Factory test pads | UART programming/logging; access controlled in production |
 
-## Critical pinout gate
-Do not send this table to PCB fabrication. Verify exact ESP32-C3 module datasheet and development-board variant. GPIO availability, strapping behavior, USB/JTAG and flash reservations differ by module/board. Engineer must approve final pin map and test-point map.
+## TCA9535 expander map
+Address strap A0=A1=A2=GND for 7-bit address 0x20. Confirm no address conflict with actual display module and other bus devices.
 
-## Electrical rules
-- Inputs need defined idle states; no floating GPIO.
-- Use software debounce and suitable hardware conditioning for long membrane traces.
-- Protect external/tether/service lines against ESD and transients.
-- I2C pull-up voltage must match MCU I/O rail; verify OLED module pull-ups are not tied to 5 V.
-- Confirm absolute maximum ratings and boot behavior before attaching membrane.
+| TCA9535 pin | Signal | Circuit |
+|---|---|---|
+| P0_0 | KEY_1_N | 10 kΩ pull-up to 3V3; membrane contact shorts to GND |
+| P0_1 | KEY_2_N | Same |
+| P0_2 | KEY_3_N | Same |
+| P0_3 | KEY_4_N | Same |
+| P0_4 | KEY_5_N | Same |
+| P0_5 | KEY_6_N | Same |
+| P0_6 | UNDO_N | Same |
+| P0_7 | SEND_N | Same |
+| P1_0 | TAMPER_NC | Normally-closed loop to GND when intact; open/high indicates tamper |
+| P1_1..P1_7 | Spare/service | Leave with defined pull states; do not expose undocumented controls |
+| INT | MCU spare GPIO / optional | Open-drain interrupt; optional for prototype, add pull-up if used |
+
+## I2C devices
+- TCA9535: address 0x20 when A0/A1/A2 are grounded.
+- ATECC608C: address/configuration depends on provisioned part; set and record at factory. Do not assume an unconfigured default.
+- OLED: confirm address and voltage compatibility for the purchased module.
+- MAX17048: verify address against current datasheet and check for collisions.
+
+## Electrical requirements
+- External 10 kΩ pull-ups on each key/tamper input; TCA9535 has no per-pin pull-up assumed here.
+- I2C pull-ups sized from total bus capacitance and sink capability; do not blindly fit pull-ups on every module.
+- Use 3.3V logic throughout. No 5V pull-up may reach ESP32-C3 pins.
+- Fit local decoupling at every IC and protect USB-C/tether interfaces against ESD.
+- Verify GPIO4/GPIO5 availability on exact module and all boot/USB/debug constraints against the current datasheet before layout.
+- This is a schematic proposal, not fabrication authorization.
