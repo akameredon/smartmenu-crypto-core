@@ -1,23 +1,23 @@
-# SmartMenu
+# SmartMenu art cards
 
-Art-card ordering for lounges, hotels and restaurants, made for a waiter's phone.
+Paper order cards for lounges, hotels and restaurants. No phones.
 
-**Status: demo.** Orders and card money are saved in one browser only. There are no logins, so it must not be used with real money.
+## Print
+- `print/order-cards.pdf`: 40 numbered cards (No. 0001–0040), 4 per A4 page, A6 each
+- `print/boss-count-sheet.pdf`: one A4 sheet per day
 
-## How it works
-1. **Waiter:** tap your name, the guest's card, the food, then PAY.
-2. **Bar:** give only what is on the list, then tap Given.
-3. **Guest:** tap your card to see your money and what you bought.
-4. **Boss:** see each waiter's sales, cash and cancels, then count the stock to find what is missing.
+Use art card (about 300gsm), print at 100% size, cut along the dotted lines and perforate the guest stub.
 
-## Run it
-Open `index.html`. No install or build step. Test with `node --test`.
+## Use
+1. Waiter gives the guest a card, or shades it for them.
+2. Waiter writes the total on the card and the stub. The guest keeps the stub.
+3. Bar gives only what is shaded and signs "Given by".
+4. Boss collects the cards, checks that no number is missing, and counts stock and money.
 
-## Before real use
-- Shared server so every phone sees the same data
-- Staff PINs and separate access for waiter, bar and boss
-- Printed cards with secure QR or NFC
-- Verified payments (card, transfer, crypto) through a licensed provider
+A cancelled card is crossed out and returned, never thrown away.
 
-## Layout
-`src/core.js` rules · `src/app.js` screens · `src/style.css` look · `test/` tests
+## Change food, prices or numbers
+Edit `print/make_cards.py`, then run `python3 print/make_cards.py 41` to start at No. 0041.
+Needs Python with Playwright and Chromium.
+
+Food, prices and names are examples.
