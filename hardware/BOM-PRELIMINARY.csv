@@ -1,17 +1,19 @@
 Ref,Block,Candidate part/spec,Qty,Notes / engineering gate
-U1,MCU,ESP32-C3-MINI-1 module,1,Prototype Wi-Fi MCU; verify module variant antenna keep-out and regional approvals
-U2,Secure element,Microchip ATECC608B family,1,Exact suffix package library and provisioning flow to be confirmed
-DS1,Display,1.3 inch 128x64 I2C OLED SSD1306-compatible,1,Prototype module only; qualify lifetime brightness and sleep current
-BT1,Battery,Protected 1S 18650 Li-ion cell pack,1,Use traceable cell with protection; select capacity after measured duty cycle
-U3,Charger/power path,TI BQ2407x family or reviewed equivalent,1,Engineer selects exact variant and calculates thermal/current limits
-U4,Fuel gauge,MAX17048 or equivalent 1-cell gauge,1,Confirm cell chemistry and voltage curve
-SW1,Membrane keypad,8-zone sealed tactile membrane switch,1,Custom PET/PC overlay and FPC tail; supplier provides force/contact/cycle data
-J1,Membrane connector,Matching FPC ZIF connector,1,Pitch and contact count set by membrane drawing
-SW2,Tamper input,Normally-closed microswitch or low-profile lid switch,1,Mechanically actuated by enclosure/tether latch; latch event in firmware
-ANT1,RF antenna,Module-integrated antenna or vendor-approved external antenna,1,Keep-out and enclosure material follow module datasheet
-J2,Service input,USB-C receptacle,1,Staff-only charge/service port; ESD and CC resistors per design
+U1,MCU,ESP32-C3-MINI-1 module,1,Wi-Fi module; follow official antenna keep-out and reference layout; verify exact module revision
+U2,Secure element,Microchip ATECC608C family,1,Preferred for new design; exact TrustCUSTOM or TrustFLEX provisioning profile and suffix to be agreed
+U3,GPIO expander,TI TCA9535,1,16-bit I2C expander; 8 key inputs plus tamper input; verify package and supply range
+DS1,Display,1.3 inch 128x64 I2C OLED SSD1306-compatible,1,Prototype module only; verify 3.3V logic and address
+BT1,Battery,Protected 1S 18650 Li-ion cell pack,1,Traceable protected cell; capacity selected only after measured duty cycle and enclosure review
+U4,Charger/power path,TI BQ24074,1,1-cell linear charger with power path; calculate charge current and thermal dissipation from final enclosure/input
+U5,3V3 regulator,Low-IQ 3.3V buck-boost regulator TBD,1,Must support battery/system rail range and Wi-Fi peak current; select after power measurements
+U6,Fuel gauge,MAX17048,1,1-cell fuel gauge; confirm cell model and configure alert threshold
+SW1,Membrane keypad,8-zone independent-contact sealed membrane switch,1,Each key is a discrete switch to common ground; provide FPC pinout and contact data
+J1,Membrane connector,Matching FPC ZIF connector,1,Pitch and pin count set by membrane supplier drawing
+SW2,Tamper loop,Normally-closed enclosure/tether switch,1,Connect to expander input with external pull-up and ESD protection; open circuit means tamper
+ANT1,RF antenna,ESP32-C3-MINI-1 integrated antenna,1,Respect module keep-out; validate range in final enclosure and orientation
+J2,Service input,USB-C receptacle,1,Staff-only charge/service port; correct CC resistors and ESD protection required
 J3,Battery connector,Keyed 2-pin battery connector,1,Polarity keyed and strain relieved; current rating verified
-PCB,Controller PCB,2-layer prototype subject to RF review,1,Final layer count and stack-up by PCB engineer
+PCB,Controller PCB,4-layer preferred pending RF and power review,1,Final stack-up and layout by qualified PCB engineer; antenna edge placement per Espressif guide
 MECH,Enclosure,ABS/PC prototype enclosure with sealed overlay window,1,No production ingress rating claim before testing
 MECH,Tether/dock,Short tether with emergency release or locking dock,1,Test abuse resistance and safety hazards
-PASS,Passives,Decoupling pull-ups resistors capacitors ESD devices,As needed,Values from final datasheets and schematic calculations
+PASS,Passives,Decoupling I2C pull-ups input pull-ups ESD devices and power components,As needed,Values and footprints from exact current datasheets and schematic calculations
