@@ -1,264 +1,337 @@
-ERC report (2026-12-24T23:30:47+0000, Encoding UTF8)
+ERC report (2026-12-25T00:05:06+0000, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
-[label_dangling]: Label not connected to anything
+[pin_not_connected]: Pin not connected
     ; error
-    @(95.00 mm, 99.00 mm): Label 'SEND'
-[label_dangling]: Label not connected to anything
+    @(82.22 mm, 117.78 mm): Symbol U2 Pin 2 [A1, Input, Line]
+[pin_not_driven]: Input pin not driven by any Output pins
     ; error
-    @(95.00 mm, 102.00 mm): Label 'UNDO'
-[label_dangling]: Label not connected to anything
+    @(82.22 mm, 117.78 mm): Symbol U2 Pin 2 [A1, Input, Line]
+[pin_not_connected]: Pin not connected
     ; error
-    @(95.00 mm, 105.00 mm): Label 'KEY_6'
-[label_dangling]: Label not connected to anything
+    @(25.00 mm, 185.00 mm): Symbol #PWR03 Hidden pin 1 [+5V, Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
     ; error
-    @(95.00 mm, 108.00 mm): Label 'KEY_5'
-[label_dangling]: Label not connected to anything
+    @(25.00 mm, 185.00 mm): Symbol #PWR03 Hidden pin 1 [+5V, Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
     ; error
-    @(95.00 mm, 111.00 mm): Label 'KEY_4'
-[label_dangling]: Label not connected to anything
+    @(60.08 mm, 205.00 mm): Symbol D1 Pin 2 [GND, Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
     ; error
-    @(25.00 mm, 145.00 mm): Label 'BAT+'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(95.00 mm, 114.00 mm): Label 'KEY_3'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(95.00 mm, 117.00 mm): Label 'KEY_2'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(95.00 mm, 120.00 mm): Label 'KEY_1'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(125.00 mm, 115.00 mm): Label 'SCL'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(125.00 mm, 125.00 mm): Label 'SDA'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(105.00 mm, 160.00 mm): Label 'TAMPER_NC'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(25.00 mm, 190.00 mm): Label 'USB_5V'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(115.00 mm, 205.00 mm): Label 'SYS_RAW'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(180.00 mm, 205.00 mm): Label '3V3'
-[label_dangling]: Label not connected to anything
-    ; error
-    @(180.00 mm, 250.00 mm): Label 'GND'
+    @(100.00 mm, 189.76 mm): Symbol U6 Pin 13 [IN, Power input, Line]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 102.54 mm): Wire, length 58.745 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(82.22 mm, 84.76 mm): Symbol U2 Pin 1 [~{INT}, Open collector, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
     ; warning
-    @(92.78 mm, 102.54 mm): Wire, length 58.745 mm
-[label_multiple_wires]: Label connects more than one wire at 950000, 1050000
-    ; warning
-    @(95.00 mm, 105.00 mm): Label 'KEY_6'
-    @(92.78 mm, 110.08 mm): Wire, length 8.379 mm
+    @(100.00 mm, 100.00 mm): Symbol U2 [TCA9535PWR]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 107.54 mm): Wire, length 8.824 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(125.00 mm, 86.19 mm): Symbol C1 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
     ; warning
-    @(92.78 mm, 107.54 mm): Wire, length 8.824 mm
-[label_multiple_wires]: Label connects more than one wire at 950000, 1080000
-    ; warning
-    @(95.00 mm, 108.00 mm): Label 'KEY_5'
-    @(92.78 mm, 110.08 mm): Wire, length 8.379 mm
+    @(125.00 mm, 90.00 mm): Symbol C1 [C]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 110.08 mm): Wire, length 8.379 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(125.00 mm, 96.19 mm): Symbol C2 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
     ; warning
-    @(92.78 mm, 110.08 mm): Wire, length 8.379 mm
+    @(125.00 mm, 100.00 mm): Symbol C2 [C]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 112.62 mm): Wire, length 7.937 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(92.78 mm, 112.62 mm): Wire, length 7.937 mm
-[label_multiple_wires]: Label connects more than one wire at 950000, 1110000
-    ; warning
-    @(95.00 mm, 111.00 mm): Label 'KEY_4'
-    @(92.78 mm, 102.54 mm): Wire, length 58.745 mm
+    @(100.00 mm, 127.22 mm): Symbol U4 Pin 1 [VDD, Power input, Line]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(20.00 mm, 145.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(125.00 mm, 106.19 mm): Symbol C3 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
     ; warning
-    @(20.00 mm, 145.00 mm): Horizontal Wire, length 10.00 mm
+    @(125.00 mm, 110.00 mm): Symbol C3 [C]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(25.00 mm, 145.00 mm): Wire, length 88.558 mm
+    @(125.00 mm, 116.19 mm): Symbol C4 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(125.00 mm, 120.00 mm): Symbol C4 [C]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(100.00 mm, 145.00 mm): Symbol U4 [MAX17048G+T10]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 115.16 mm): Wire, length 7.496 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(25.00 mm, 185.00 mm): Symbol #PWR03 Hidden pin 1 [+5V, Power input, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
     ; warning
-    @(92.78 mm, 115.16 mm): Wire, length 7.496 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(20.00 mm, 145.00 mm): Horizontal Wire, length 10.00 mm
-[label_multiple_wires]: Label connects more than one wire at 950000, 1140000
-    ; warning
-    @(95.00 mm, 114.00 mm): Label 'KEY_3'
-    @(92.78 mm, 102.54 mm): Wire, length 58.745 mm
+    @(25.00 mm, 185.00 mm): Symbol #PWR03 [+5V]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 117.70 mm): Wire, length 7.058 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(92.78 mm, 117.70 mm): Wire, length 7.058 mm
-[label_multiple_wires]: Label connects more than one wire at 950000, 1170000
-    ; warning
-    @(95.00 mm, 117.00 mm): Label 'KEY_2'
-    @(92.78 mm, 102.54 mm): Wire, length 58.745 mm
+    @(167.30 mm, 94.00 mm): Wire, length 86.277 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 120.24 mm): Wire, length 6.623 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(92.78 mm, 120.24 mm): Wire, length 6.623 mm
-[label_multiple_wires]: Label connects more than one wire at 950000, 1200000
-    ; warning
-    @(95.00 mm, 120.00 mm): Label 'KEY_1'
-    @(92.78 mm, 120.24 mm): Wire, length 6.623 mm
+    @(167.30 mm, 94.00 mm): Wire, length 46.542 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 122.78 mm): Wire, length 6.192 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(92.78 mm, 122.78 mm): Wire, length 6.192 mm
+    @(167.30 mm, 94.00 mm): Wire, length 91.788 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(92.78 mm, 125.32 mm): Wire, length 5.765 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(167.30 mm, 94.00 mm): Vertical Wire, length 0.00 mm
+[label_multiple_wires]: Label connects more than one wire at 1673000, 940000
     ; warning
-    @(92.78 mm, 125.32 mm): Wire, length 5.765 mm
-[footprint_link_issues]: The current configuration does not include the footprint library ''.
-    ; warning
-    @(25.00 mm, 155.00 mm): Symbol BT1 [PROTECTED-1S-BATTERY]
+    @(167.30 mm, 94.00 mm): Label 'SDA'
+    @(180.00 mm, 82.22 mm): Wire, length 91.788 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(150.00 mm, 62.22 mm): Wire, length 190.161 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(150.00 mm, 62.22 mm): Wire, length 190.161 mm
+    @(167.30 mm, 98.00 mm): Wire, length 91.788 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(137.30 mm, 88.00 mm): Wire, length 29.67 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(137.30 mm, 88.00 mm): Wire, length 29.67 mm
+    @(167.30 mm, 98.00 mm): Vertical Wire, length 0.00 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(137.30 mm, 92.00 mm): Wire, length 35.218 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(137.30 mm, 92.00 mm): Wire, length 35.218 mm
+    @(167.30 mm, 98.00 mm): Wire, length 46.542 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(120.00 mm, 115.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(167.30 mm, 98.00 mm): Wire, length 86.531 mm
+[label_multiple_wires]: Label connects more than one wire at 1673000, 980000
     ; warning
-    @(120.00 mm, 115.00 mm): Horizontal Wire, length 10.00 mm
-[label_multiple_wires]: Label connects more than one wire at 1250000, 1150000
-    ; warning
-    @(125.00 mm, 115.00 mm): Label 'SCL'
-    @(120.00 mm, 115.00 mm): Horizontal Wire, length 10.00 mm
-[footprint_link_issues]: Footprint 'ESP32-C3-MINI-1' not found in library 'RF_Module'.
-    ; warning
-    @(150.00 mm, 80.00 mm): Symbol U1 [ESP32-C3-MINI-1-N4]
+    @(167.30 mm, 98.00 mm): Label 'SCL'
+    @(167.30 mm, 94.00 mm): Wire, length 46.542 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(120.00 mm, 125.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(120.00 mm, 125.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(120.00 mm, 115.00 mm): Horizontal Wire, length 10.00 mm
+    @(40.24 mm, 189.76 mm): Wire, length 25.115 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(150.00 mm, 97.78 mm): Wire, length 111.338 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(150.00 mm, 97.78 mm): Wire, length 111.338 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(120.00 mm, 125.00 mm): Horizontal Wire, length 10.00 mm
+    @(40.24 mm, 189.76 mm): Vertical Wire, length 0.00 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(20.00 mm, 190.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(20.00 mm, 190.00 mm): Horizontal Wire, length 10.00 mm
+    @(40.24 mm, 189.76 mm): Horizontal Wire, length 59.76 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(25.00 mm, 190.00 mm): Wire, length 58.433 mm
-[label_multiple_wires]: Label connects more than one wire at 250000, 1900000
-    ; warning
-    @(25.00 mm, 190.00 mm): Label 'USB_5V'
-    @(25.00 mm, 145.00 mm): Wire, length 88.558 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(20.00 mm, 190.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(25.00 mm, 145.00 mm): Wire, length 88.558 mm
+    @(180.00 mm, 82.22 mm): Wire, length 91.788 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(87.70 mm, 215.16 mm): Wire, length 29.129 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(87.70 mm, 215.16 mm): Wire, length 29.129 mm
+    @(180.00 mm, 82.22 mm): Wire, length 80.643 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(110.00 mm, 205.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(110.00 mm, 205.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(25.00 mm, 190.00 mm): Wire, length 58.433 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
-    ; warning
-    @(110.00 mm, 205.00 mm): Horizontal Wire, length 10.00 mm
-[footprint_link_issues]: The current configuration does not include the footprint library ''.
-    ; warning
-    @(220.00 mm, 105.00 mm): Symbol J4 [MEMBRANE-8KEY-FPC]
-[footprint_link_issues]: The current configuration does not include the footprint library ''.
-    ; warning
-    @(220.00 mm, 125.00 mm): Symbol J3 [OLED-128X64-I2C-J3]
-[footprint_link_issues]: The current configuration does not include the footprint library ''.
-    ; warning
-    @(220.00 mm, 155.00 mm): Symbol SW2 [TAMPER-NC-LOOP]
+    @(180.00 mm, 82.22 mm): Vertical Wire, length 45.00 mm
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(175.00 mm, 205.00 mm): Horizontal Wire, length 10.00 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(180.00 mm, 82.22 mm): Vertical Wire, length 0.00 mm
+[multiple_net_names]: Both GND and 3V3 are attached to the same items; GND will be used in the netlist
     ; warning
-    @(175.00 mm, 205.00 mm): Horizontal Wire, length 10.00 mm
-[label_multiple_wires]: Label connects more than one wire at 1800000, 2050000
+    @(180.00 mm, 220.00 mm): Symbol #PWR02 Hidden pin 1 [GND, Power input, Line]
+    @(180.00 mm, 82.22 mm): Label '3V3'
+[footprint_link_issues]: Footprint 'ESP32-C3-MINI-1-N4' not found in library 'RF_Module'.
     ; warning
-    @(180.00 mm, 205.00 mm): Label '3V3'
-    @(150.00 mm, 62.22 mm): Wire, length 190.161 mm
-[unconnected_wire_endpoint]: Unconnected wire endpoint
+    @(180.00 mm, 100.00 mm): Symbol U1 [ESP32-C3-MINI-1-N4]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
     ; warning
-    @(175.00 mm, 205.00 mm): Horizontal Wire, length 10.00 mm
+    @(180.00 mm, 100.00 mm): Symbol U1 [ESP32-C3-MINI-1-N4]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(25.00 mm, 205.00 mm): Symbol J1 [USB_C_Receptacle_USB2.0_16P]
 [endpoint_off_grid]: Symbol pin or wire end off connection grid
     ; warning
-    @(175.00 mm, 250.00 mm): Horizontal Wire, length 10.00 mm
+    @(60.00 mm, 201.19 mm): Symbol C5 Pin 1 [Passive, Line]
+[footprint_link_issues]: Footprint 'USON-1.5x1.0mm_P0.5mm' not found in library 'Package_DFN_QFN'.
+    ; warning
+    @(55.00 mm, 205.00 mm): Symbol D1 [TPD1E05U06DPY]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(55.00 mm, 205.00 mm): Symbol D1 [TPD1E05U06DPY]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(60.00 mm, 205.00 mm): Symbol C5 [C]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 117.78 mm): Wire, length 91.788 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 117.78 mm): Symbol U1 Pin 1 [GND, Power input, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 117.78 mm): Wire, length 80.643 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 117.78 mm): Vertical Wire, length 0.00 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 117.78 mm): Vertical Wire, length 45.00 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 117.78 mm): Wire, length 148.284 mm
+[label_multiple_wires]: Label connects more than one wire at 1800000, 1177800
+    ; warning
+    @(180.00 mm, 117.78 mm): Label 'GND'
+    @(167.30 mm, 94.00 mm): Wire, length 46.542 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(55.00 mm, 210.08 mm): Symbol D1 Pin 1 [I/O, Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(100.00 mm, 205.00 mm): Symbol U6 [BQ24074RGT]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(17.38 mm, 227.86 mm): Symbol J1 Pin S1 [SHIELD, Passive, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(35.00 mm, 226.19 mm): Symbol R5 Pin 1 [Passive, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(45.00 mm, 226.19 mm): Symbol R6 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(180.00 mm, 145.00 mm): Symbol U3 [ATECC608C-SSHDA-T]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(35.00 mm, 230.00 mm): Symbol R5 [R]
 [unconnected_wire_endpoint]: Unconnected wire endpoint
     ; warning
-    @(175.00 mm, 250.00 mm): Horizontal Wire, length 10.00 mm
+    @(167.30 mm, 94.00 mm): Wire, length 46.542 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(120.00 mm, 201.19 mm): Symbol C6 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(45.00 mm, 230.00 mm): Symbol R6 [R]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(112.70 mm, 207.54 mm): Symbol U6 Pin 1 [TS, Passive, Line]
 [unconnected_wire_endpoint]: Unconnected wire endpoint
     ; warning
-    @(175.00 mm, 250.00 mm): Horizontal Wire, length 10.00 mm
+    @(167.30 mm, 98.00 mm): Wire, length 46.542 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(70.00 mm, 226.19 mm): Symbol R7 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(120.00 mm, 205.00 mm): Symbol C6 [C]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(80.00 mm, 226.19 mm): Symbol R8 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(70.00 mm, 230.00 mm): Symbol R7 [R]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 162.78 mm): Symbol U3 Pin 4 [GND, Power input, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(120.00 mm, 211.19 mm): Symbol C7 Pin 1 [Passive, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(90.00 mm, 226.19 mm): Symbol R9 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(80.00 mm, 230.00 mm): Symbol R8 [R]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(120.00 mm, 215.00 mm): Symbol C7 [C]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(90.00 mm, 230.00 mm): Symbol R9 [R]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(207.30 mm, 139.00 mm): Symbol J3 Pin 1 [VCC, Power input, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(160.00 mm, 201.19 mm): Symbol C8 Pin 1 [Passive, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 185.00 mm): Symbol #PWR01 Hidden pin 1 [+3V3, Power input, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(180.00 mm, 185.00 mm): Symbol #PWR01 [+3V3]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(160.00 mm, 205.00 mm): Symbol C8 [C]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(250.00 mm, 76.19 mm): Symbol R1 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(250.00 mm, 80.00 mm): Symbol R1 [R]
+[footprint_link_issues]: The current configuration does not include the footprint library 'UNRESOLVED'.
+    ; warning
+    @(220.00 mm, 145.00 mm): Symbol J3 [OLED-128X64-I2C]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(220.00 mm, 145.00 mm): Symbol J3 [OLED-128X64-I2C]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(250.00 mm, 86.19 mm): Symbol R2 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(250.00 mm, 90.00 mm): Symbol R2 [R]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(169.84 mm, 205.00 mm): Symbol U5 Pin 1 [L1, Input, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(250.00 mm, 96.19 mm): Symbol R3 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(250.00 mm, 100.00 mm): Symbol R3 [R]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(250.00 mm, 106.19 mm): Symbol R4 Pin 1 [Passive, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 205.00 mm): Vertical Wire, length 15.00 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 205.00 mm): Vertical Wire, length 15.00 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 205.00 mm): Vertical Wire, length 15.00 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 205.00 mm): Vertical Wire, length 15.00 mm
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 205.00 mm): Vertical Wire, length 15.00 mm
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(180.00 mm, 205.00 mm): Symbol U5 [TPS63060]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(250.00 mm, 110.00 mm): Symbol R4 [R]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(190.00 mm, 201.19 mm): Symbol C10 Pin 1 [Passive, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(190.00 mm, 205.00 mm): Symbol C10 [C]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(170.00 mm, 226.19 mm): Symbol R10 Pin 1 [Passive, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(200.00 mm, 201.19 mm): Symbol C9 Pin 1 [Passive, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 220.00 mm): Symbol #PWR02 Hidden pin 1 [GND, Power input, Line]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(180.00 mm, 220.00 mm): Symbol #PWR02 [GND]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(170.00 mm, 230.00 mm): Symbol R10 [R]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(200.00 mm, 205.00 mm): Symbol C9 [C]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(180.00 mm, 226.19 mm): Symbol L1 Pin 1 [1, Passive, Line]
+[endpoint_off_grid]: Symbol pin or wire end off connection grid
+    ; warning
+    @(170.00 mm, 236.19 mm): Symbol R11 Pin 1 [Passive, Line]
+[footprint_link_issues]: Footprint 'L_Coilcraft_XFL4020-XXX' not found in library 'Inductor_SMD'.
+    ; warning
+    @(180.00 mm, 230.00 mm): Symbol L1 [L]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(180.00 mm, 230.00 mm): Symbol L1 [L]
+[lib_symbol_issues]: The current configuration does not include the symbol library ''
+    ; warning
+    @(170.00 mm, 240.00 mm): Symbol R11 [R]
 
- ** ERC messages: 83  Errors 16  Warnings 67
+ ** ERC messages: 109  Errors 6  Warnings 103

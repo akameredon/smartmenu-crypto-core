@@ -1,23 +1,28 @@
-KiCad 9.0.9 native ERC invocation
-Date: 2026-12-24
+KiCad 9.0.9 native ERC status
+Date: 2026-12-25
 
-Result: NOT CLEAN
+RESULT: NOT CLEAN
 
-ERC report:
-- 16 dangling-label errors
-- 67 wire/grid/footprint warnings
+Latest native CLI run:
+- 109 ERC violations
+- 6 pin/power/duplicate-net errors
+- Remaining warnings include custom embedded-symbol library resolution,
+  off-grid wires/pins, missing verified footprints, and unconnected endpoints.
+
+The exit 139 crash is resolved: bare native library names and complete
+symbol-instance IDs allow kicad-cli ERC to complete normally.
 
 Raw report: SmartMenu_EVT-A-ERC.txt
 
-Final rerun attempt exited with SIGSEGV (exit 139) after the hand-authored
-symbol-instance update. The generated report remains useful evidence of the
-pending issues, but this run must not be represented as a passed ERC.
+Remaining unresolved before PCB routing:
+- Correct all remaining 109 ERC violations.
+- Remove custom-symbol library-resolution warnings.
+- Verify exact ESP32-C3-MINI-1 module footprint revision.
+- Verify OLED module address/voltage/connector/footprint.
+- Freeze protected 18650 pack, battery connector, BQ24074 TS network,
+  ISET/ILIM/ITERM and charge timer values.
+- Freeze membrane FPC connector and tamper switch/connector footprints.
+- Resolve USB-C CC, VBUS, ESD and GND power-source/flag diagnostics.
+- Investigate every remaining off-grid wire and endpoint.
 
-Primary unresolved CAD-quality blockers:
-- Hand-authored symbol instances need native KiCad GUI resave/instance UUID
-  normalization before netlist and BOM component tables are reliable.
-- Local labels are not yet electrically complete to all component pins.
-- Unresolved OLED, battery pack, membrane FPC, tamper connector and NTC
-  footprints remain without valid library/footprint mappings.
-- ESP32-C3-MINI-1 exact module footprint requires the official Espressif
-  module footprint or a qualified vendor-specific drawing.
+No DRC or PCB routing was started.

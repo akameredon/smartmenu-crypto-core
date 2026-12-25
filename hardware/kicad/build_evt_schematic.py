@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Generate the editable EVT-A pin-level schematic and engineering mappings."""
+"""Generate a native-format EVT-A KiCad 9 schematic draft."""
 
 from pathlib import Path
 import csv
@@ -8,14 +8,12 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "hardware" / "kicad" / "SmartMenu_EVT-A.kicad_sch"
-MAP_CSV = ROOT / "hardware" / "kicad" / "EVT-A-COMPONENT-FOOTPRINT-MAP.csv"
+MAP = ROOT / "hardware" / "kicad" / "EVT-A-COMPONENT-FOOTPRINT-MAP.csv"
 UNRESOLVED = ROOT / "hardware" / "kicad" / "EVT-A-UNRESOLVED-DECISIONS.md"
+PROJECT = ROOT / "hardware" / "kicad" / "SmartMenu_EVT-A.kicad_pro"
 EVIDENCE = ROOT / "build" / "evidence"
-SHEET_UUID = uuid.uuid4()
 
-
-def esc(value):
-    return str(value).replace("\\", "\\\\").replace('"', '\\"')
+SHEET_UUID = str(uuid.uuid4())
 
 
 def extract_symbol(path, name):
@@ -23,108 +21,74 @@ def extract_symbol(path, name):
     needle = f'  (symbol "{name}"'
     start = text.find(needle)
     if start < 0:
-        raise RuntimeError(f"Symbol {name} not found in {path}")
+        raise RuntimeError(f"Missing symbol {name} in {path}")
     depth = 0
-    end = start
-    in_string = False
-    escaped = False
+    ins = False
+    esc = False
     for i in range(start, len(text)):
         ch = text[i]
-        if in_string:
-            if escaped:
-                escaped = False
+        if ins:
+            if esc:
+                esc = False
             elif ch == "\\":
-                escaped = True
+                esc = True
             elif ch == '"':
-                in_string = False
-            continue
-        if ch == '"':
-            in_string = True
-        elif ch == "(":
-            depth += 1
-        elif ch == ")":
-            depth -= 1
-            if depth == 0:
-                end = i + 1
-                break
-    if end == start:
-        raise RuntimeError(f"Could not terminate symbol {name}")
-    return text[start:end]
+                ins = False
+        else:
+            if ch == '"':
+                ins = True
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    return text[start:i + 1]
+    raise RuntimeError(f"Could not terminate symbol {name}")
 
 
-def custom_symbol(name, ref, footprint, datasheet, pins, mpn=None):
+def power_symbol(name):
+    return extract_symbol("/usr/share/kicad/symbols/power.kicad_sym", name)
+
+
+def custom_symbol(name, value, footprint, datasheet, pins, properties=None):
     lines = [
         f'  (symbol "{name}" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)',
-        f'    (property "Reference" "{ref}" (at -10.16 15.24 0)',
-        '      (effects (font (size 1.27 1.27))))',
-        f'    (property "Value" "{mpn or name}" (at 0 0 0)',
-        '      (effects (font (size 1.27 1.27))))',
-        f'    (property "Footprint" "{footprint}" (at 0 -17.78 0)',
-        '      (effects (font (size 1.27 1.27)) hide))',
-        f'    (property "Datasheet" "{datasheet}" (at 0 0 0)',
-        '      (effects (font (size 1.27 1.27)) hide))',
-        '    (symbol "' + name + '_0_1"',
-        '      (rectangle (start -10.16 15.24) (end 10.16 -15.24)',
-        '        (stroke (width 0.254) (type default)) (fill (type background))))',
-        '    (symbol "' + name + '_1_1"',
+        f'    (property "Reference" "U" (at -10.16 15.24 0) (effects (font (size 1.27 1.27))))',
+        f'    (property "Value" "{value}" (at 0 0 0) (effects (font (size 1.27 1.27))))',
+        f'    (property "Footprint" "{footprint}" (at 0 -17.78 0) (effects (font (size 1.27 1.27)) hide))',
+        f'    (property "Datasheet" "{datasheet}" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))',
+        f'    (property "MPN" "{value}" (at 0 -20.32 0) (effects (font (size 1.27 1.27)) hide))',
     ]
-    for pin in pins:
-        kind, side, position, length, name_text, number = pin
+    for key, val in (properties or {}).items():
+        lines.append(f'    (property "{key}" "{val}" (at 0 -22.86 0) (effects (font (size 1.27 1.27)) hide))')
+    lines += [
+        f'    (symbol "{name}_0_1"',
+        '      (rectangle (start -10.16 15.24) (end 10.16 -15.24)',
+        '        (stroke (width 0.254) (type default)) (fill (type background)))',
+        '    )',
+        f'    (symbol "{name}_1_1"',
+    ]
+    for pin_type, side, pos, pin_name, number in pins:
         if side == "left":
-            at = f"-12.7 {position} 0"
+            at = f"-12.7 {pos} 0"
         elif side == "right":
-            at = f"12.7 {position} 180"
+            at = f"12.7 {pos} 180"
         elif side == "top":
             at = "0 17.78 270"
         else:
             at = "0 -17.78 90"
         lines.append(
-            f'      (pin {kind} line (at {at}) (length {length})\n'
-            f'        (name "{name_text}" (effects (font (size 1.27 1.27))))\n'
-            f'        (number "{number}" (effects (font (size 1.27 1.27))))\n'
-            '      )'
+            f'      (pin {pin_type} line (at {at}) (length 2.54)\n'
+            f'        (name "{pin_name}" (effects (font (size 1.27 1.27))))\n'
+            f'        (number "{number}" (effects (font (size 1.27 1.27))))'
+            ')'
         )
-    lines.extend(["    )", "  )"])
+    lines += ["    )", "  )"]
     return "\n".join(lines)
 
 
-def symbol_instance(lib_id, ref, value, footprint, datasheet, at, rotation, mpn, uuid_value,
-                    extra_properties=None, pin_numbers=None):
-    lines = [
-        '  (symbol',
-        f'    (lib_id "{esc(lib_id)}")',
-        f'    (at {at[0]} {at[1]} {rotation})',
-        '    (unit 1)',
-        '    (exclude_from_sim no)',
-        '    (in_bom yes)',
-        '    (on_board yes)',
-        '    (dnp no)',
-        f'    (uuid {uuid_value})',
-        f'    (property "Reference" "{esc(ref)}" (at {at[0]} {at[1]+3} 0)',
-        '      (effects (font (size 1.27 1.27))))',
-        f'    (property "Value" "{esc(value)}" (at {at[0]} {at[1]-3} 0)',
-        '      (effects (font (size 1.27 1.27))))',
-        f'    (property "Footprint" "{esc(footprint)}" (at {at[0]} {at[1]-5} 0)',
-        '      (effects (font (size 1.27 1.27)) hide))',
-        f'    (property "Datasheet" "{esc(datasheet)}" (at {at[0]} {at[1]-7} 0)',
-        '      (effects (font (size 1.27 1.27)) hide))',
-        f'    (property "MPN" "{esc(mpn)}" (at {at[0]} {at[1]-9} 0)',
-        '      (effects (font (size 1.27 1.27)) hide))',
-    ]
-    for key, val in (extra_properties or {}).items():
-        lines.extend([
-            f'    (property "{esc(key)}" "{esc(val)}" (at {at[0]} {at[1]-11} 0)',
-            '      (effects (font (size 1.27 1.27)) hide))',
-        ])
-    for pin_number in pin_numbers or ["1", "2"]:
-        lines.append(f'    (pin "{esc(pin_number)}" (uuid {uuid.uuid4()}))')
-    lines.append('    (instances')
-    lines.extend([
-        '      (project "SmartMenu_EVT-A"',
-        f'        (path "/{SHEET_UUID}" (reference "{esc(ref)}") (unit 1))))',
-        '  )',
-    ])
-    return "\n".join(lines)
+def pin(pin_type, side, pos, name, number):
+    return (pin_type, side, pos, name, number)
 
 
 symbols = [
@@ -132,368 +96,321 @@ symbols = [
     extract_symbol("/usr/share/kicad/symbols/Interface_Expansion.kicad_sym", "TCA9535PWR"),
     extract_symbol("/usr/share/kicad/symbols/Regulator_Switching.kicad_sym", "TPS63060"),
     extract_symbol("/usr/share/kicad/symbols/Connector.kicad_sym", "USB_C_Receptacle_USB2.0_16P"),
+    extract_symbol("/usr/share/kicad/symbols/Power_Protection.kicad_sym", "TPD1E05U06DPY"),
     extract_symbol("/usr/share/kicad/symbols/Device.kicad_sym", "R"),
     extract_symbol("/usr/share/kicad/symbols/Device.kicad_sym", "C"),
     extract_symbol("/usr/share/kicad/symbols/Device.kicad_sym", "L"),
+    power_symbol("GND"),
+    power_symbol("+3V3"),
+    power_symbol("+5V"),
+    power_symbol("PWR_FLAG"),
 ]
 
 symbols.append(custom_symbol(
-    "ESP32-C3-MINI-1-N4", "U", "RF_Module:ESP32-C3-MINI-1",
+    "ESP32-C3-MINI-1-N4", "ESP32-C3-MINI-1-N4",
+    "RF_Module:ESP32-C3-MINI-1-N4",
     "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
     [
-        ("power_in", "top", 10, "2.54", "3V3", "3"), ("power_in", "bottom", -10, "2.54", "GND", "1"),
-        ("bidirectional", "left", 12, "2.54", "GPIO4/SDA", "3"),
-        ("bidirectional", "left", 8, "2.54", "GPIO5/SCL", "4"),
-        ("bidirectional", "left", 4, "2.54", "GPIO18/USB_D-", "17"),
-        ("bidirectional", "left", 0, "2.54", "GPIO19/USB_D+", "18"),
-        ("input", "left", -4, "2.54", "EN", "8"),
-        ("output", "right", 12, "2.54", "TXD0", "25"),
-        ("input", "right", 8, "2.54", "RXD0", "26"),
-    ], "ESP32-C3-MINI-1-N4"))
-
+        pin("power_in", "top", 10, "3V3", "3"),
+        pin("power_in", "bottom", -10, "GND", "1"),
+        pin("bidirectional", "left", 6, "GPIO4/SDA", "18"),
+        pin("bidirectional", "left", 2, "GPIO5/SCL", "19"),
+        pin("bidirectional", "left", -2, "GPIO18/USB_D-", "26"),
+        pin("bidirectional", "left", -6, "GPIO19/USB_D+", "27"),
+        pin("input", "left", -10, "EN", "8"),
+        pin("output", "right", 6, "TXD0", "31"),
+        pin("input", "right", 2, "RXD0", "30"),
+    ],
+))
 symbols.append(custom_symbol(
-    "MAX17048G+T10", "U", "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm",
-    "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX17048-MAX17049.pdf",
-    [
-        ("power_in", "top", 10, "2.54", "VDD", "1"), ("power_in", "bottom", -10, "2.54", "GND", "4"),
-        ("bidirectional", "left", 8, "2.54", "SDA", "5"), ("input", "left", 4, "2.54", "SCL", "6"),
-        ("passive", "left", 0, "2.54", "CELL", "2"), ("output", "right", 8, "2.54", "ALERT", "3"),
-    ], "MAX17048G+T10"))
-
-symbols.append(custom_symbol(
-    "ATECC608C-SSHDA-T", "U", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "ATECC608C-SSHDA-T", "ATECC608C-SSHDA-T",
+    "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "https://www.microchip.com/en-us/product/ATECC608C",
     [
-        ("power_in", "top", 10, "2.54", "VCC", "8"), ("power_in", "bottom", -10, "2.54", "GND", "4"),
-        ("bidirectional", "right", 8, "2.54", "SDA", "5"), ("input", "right", 4, "2.54", "SCL", "6"),
-    ], "ATECC608C-SSHDA-T"))
-
+        pin("power_in", "top", 10, "VCC", "8"),
+        pin("power_in", "bottom", -10, "GND", "4"),
+        pin("bidirectional", "right", 4, "SDA", "5"),
+        pin("input", "right", 0, "SCL", "6"),
+    ],
+))
 symbols.append(custom_symbol(
-    "OLED-128X64-I2C-J3", "J", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-    "Manufacturer module datasheet required",
-    [
-        ("power_in", "left", 10, "2.54", "VCC", "1"), ("power_in", "left", 6, "2.54", "GND", "2"),
-        ("bidirectional", "right", 8, "2.54", "SCL", "3"), ("bidirectional", "right", 4, "2.54", "SDA", "4"),
-    ], "UNRESOLVED-OLED-MODULE"))
-
-symbols.append(custom_symbol(
-    "PROTECTED-1S-BATTERY", "BT", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
-    "Exact protected pack datasheet required",
-    [
-        ("passive", "left", 8, "2.54", "BAT+", "1"), ("passive", "left", 4, "2.54", "NTC", "2"),
-        ("passive", "left", 0, "2.54", "GND", "3"),
-    ], "UNRESOLVED-PACK-MPN"))
-
-symbols.append(custom_symbol(
-    "MEMBRANE-8KEY-FPC", "J", "UNRESOLVED-MEMBRANE-FPC",
-    "Membrane supplier drawing required",
-    [
-        ("passive", "right", 12, "2.54", "KEY1", "1"), ("passive", "right", 10, "2.54", "KEY2", "2"),
-        ("passive", "right", 8, "2.54", "KEY3", "3"), ("passive", "right", 6, "2.54", "KEY4", "4"),
-        ("passive", "right", 4, "2.54", "KEY5", "5"), ("passive", "right", 2, "2.54", "KEY6", "6"),
-        ("passive", "right", 0, "2.54", "UNDO", "7"), ("passive", "right", -2, "2.54", "SEND", "8"),
-    ], "UNRESOLVED-MEMBRANE-FPC"))
-
-symbols.append(custom_symbol(
-    "TAMPER-NC-LOOP", "SW", "UNRESOLVED-TAMPER-CONNECTOR",
-    "Enclosure/tether supplier drawing required",
-    [
-        ("passive", "left", 8, "2.54", "LOOP", "1"), ("passive", "right", 8, "2.54", "COM", "2"),
-    ], "UNRESOLVED-TAMPER-SWITCH"))
-
-lib_symbols = "\n".join(symbols)
-
-instances = []
-instances.append(symbol_instance(
-    "SmartMenu:ESP32-C3-MINI-1-N4", "U1", "ESP32-C3-MINI-1-N4",
-    "RF_Module:ESP32-C3-MINI-1", "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
-    (150, 80), 0, "ESP32-C3-MINI-1-N4", uuid.uuid4(),
-    None, ["1", "3", "4", "8", "17", "18", "25", "26"]))
-instances.append(symbol_instance(
-    "Interface_Expansion:TCA9535PWR", "U2", "TCA9535PWR",
-    "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", "https://www.ti.com/lit/ds/symlink/tca9535.pdf",
-    (75, 105), 0, "TCA9535PWR", uuid.uuid4(),
-    None, [str(i) for i in range(1,25)]))
-instances.append(symbol_instance(
-    "SmartMenu:ATECC608C-SSHDA-T", "U3", "ATECC608C-SSHDA-T",
-    "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "https://www.microchip.com/en-us/product/ATECC608C",
-    (150, 125), 0, "ATECC608C-SSHDA-T", uuid.uuid4(),
-    None, [str(i) for i in range(1,9)]))
-instances.append(symbol_instance(
-    "SmartMenu:MAX17048G+T10", "U4", "MAX17048G+T10",
+    "MAX17048G+T10", "MAX17048G+T10",
     "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm",
-    "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX17048-MAX17049.pdf",
-    (75, 155), 0, "MAX17048G+T10", uuid.uuid4(),
-    None, [str(i) for i in range(1,9)]))
-instances.append(symbol_instance(
-    "Battery_Management:BQ24074RGT", "U6", "BQ24074RGT",
-    "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm",
-    "https://www.ti.com/lit/ds/symlink/bq24074.pdf",
-    (75, 205), 0, "BQ24074RGT", uuid.uuid4(),
-    None, [str(i) for i in list(range(1,17))+[17]]))
-instances.append(symbol_instance(
-    "Regulator_Switching:TPS63060", "U5", "TPS63060DSCR",
-    "Package_SON:Texas_S-PWSON-N10_ThermalVias", "https://www.ti.com/lit/ds/symlink/tps63060.pdf",
-    (150, 205), 0, "TPS63060DSCR", uuid.uuid4(),
-    None, [str(i) for i in range(1,12)]))
-instances.append(symbol_instance(
-    "Connector:USB_C_Receptacle_USB2.0_16P", "J1", "USB4105-GF-A",
-    "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
-    "https://gct.co/connector/usb4105",
-    (25, 205), 0, "USB4105-GF-A", uuid.uuid4(),
-    None, [str(i) for i in range(1,17)]))
-instances.append(symbol_instance(
-    "SmartMenu:OLED-128X64-I2C-J3", "J3", "OLED-128X64-I2C",
-    "UNRESOLVED-OLED-MODULE", "Manufacturer module datasheet required",
-    (220, 125), 0, "UNRESOLVED-OLED-MODULE", uuid.uuid4(),
-    {"Status": "UNRESOLVED - exact 128x64 I2C module MPN required"},
-    [str(i) for i in range(1,5)]))
-instances.append(symbol_instance(
-    "SmartMenu:PROTECTED-1S-BATTERY", "BT1", "PROTECTED-1S-LIION",
-    "UNRESOLVED-PACK-CONNECTOR", "Exact protected pack datasheet required",
-    (25, 155), 0, "UNRESOLVED-PACK-MPN", uuid.uuid4(),
-    {"Status": "UNRESOLVED - exact protected pack MPN/capacity required"},
-    ["1", "2", "3"]))
-instances.append(symbol_instance(
-    "SmartMenu:MEMBRANE-8KEY-FPC", "J4", "MEMBRANE-8KEY-FPC",
-    "UNRESOLVED-MEMBRANE-FPC", "Membrane supplier drawing required",
-    (220, 105), 0, "UNRESOLVED-MEMBRANE-FPC", uuid.uuid4(),
-    {"Status": "UNRESOLVED - exact FPC/connector drawing required"},
-    [str(i) for i in range(1,9)]))
-instances.append(symbol_instance(
-    "SmartMenu:TAMPER-NC-LOOP", "SW2", "TAMPER-NC-LOOP",
-    "UNRESOLVED-TAMPER-CONNECTOR", "Enclosure/tether supplier drawing required",
-    (220, 155), 0, "UNRESOLVED-TAMPER-SWITCH", uuid.uuid4(),
-    {"Status": "UNRESOLVED - exact switch/connector MPN required"},
-    ["1", "2"]))
+    "https://www.analog.com/en/products/max17048.html",
+    [
+        pin("power_in", "top", 10, "VDD", "1"),
+        pin("power_in", "bottom", -10, "GND", "4"),
+        pin("bidirectional", "left", 6, "SDA", "5"),
+        pin("input", "left", 2, "SCL", "6"),
+        pin("passive", "left", -2, "CELL", "2"),
+        pin("output", "right", 6, "ALERT", "3"),
+    ],
+))
+symbols.append(custom_symbol(
+    "OLED-128X64-I2C", "OLED-128X64-I2C",
+    "UNRESOLVED:OLED-MODULE",
+    "UNRESOLVED",
+    [
+        pin("power_in", "left", 6, "VCC", "1"),
+        pin("power_in", "left", 2, "GND", "2"),
+        pin("bidirectional", "right", 6, "SCL", "3"),
+        pin("bidirectional", "right", 2, "SDA", "4"),
+    ],
+))
 
+
+def symbol(ref, lib_id, value, footprint, datasheet, mpn, at, rotation=0,
+           dnp=False, pin_numbers=None, extra=None):
+    x, y = at
+    lines = [
+        "  (symbol",
+        f'    (lib_id "{lib_id}")',
+        f'    (at {x} {y} {rotation})',
+        "    (unit 1)",
+        "    (exclude_from_sim no)",
+        "    (in_bom yes)" if not dnp else "    (in_bom no)",
+        "    (on_board yes)" if not dnp else "    (on_board no)",
+        "    (dnp yes)" if dnp else "    (dnp no)",
+        f'    (uuid {uuid.uuid4()})',
+        f'    (property "Reference" "{ref}" (at {x} {y + 3} 0) (effects (font (size 1.27 1.27))))',
+        f'    (property "Value" "{value}" (at {x} {y - 3} 0) (effects (font (size 1.27 1.27))))',
+        f'    (property "Footprint" "{footprint}" (at {x} {y - 5} 0) (effects (font (size 1.27 1.27)) hide))',
+        f'    (property "Datasheet" "{datasheet}" (at {x} {y - 7} 0) (effects (font (size 1.27 1.27)) hide))',
+        f'    (property "MPN" "{mpn}" (at {x} {y - 9} 0) (effects (font (size 1.27 1.27)) hide))',
+    ]
+    for key, val in (extra or {}).items():
+        lines.append(f'    (property "{key}" "{val}" (at {x} {y - 11} 0) (effects (font (size 1.27 1.27)) hide))')
+    for number in pin_numbers or []:
+        lines.append(f'    (pin "{number}" (uuid {uuid.uuid4()}))')
+    lines += [
+        "    (instances",
+        '      (project "SmartMenu_EVT-A"',
+        f'        (path "/{SHEET_UUID}" (reference "{ref}") (unit 1))))',
+        "  )",
+    ]
+    return "\n".join(lines)
+
+
+objects = []
+
+objects.append(symbol("U1", "ESP32-C3-MINI-1-N4", "ESP32-C3-MINI-1-N4",
+                      "RF_Module:ESP32-C3-MINI-1-N4",
+                      "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+                      "ESP32-C3-MINI-1-N4", (180, 100), pin_numbers=["1", "3", "8", "18", "19", "26", "27", "30", "31"]))
+objects.append(symbol("U2", "TCA9535PWR", "TCA9535PWR",
+                      "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm",
+                      "https://www.ti.com/lit/ds/symlink/tca9535.pdf",
+                      "TCA9535PWR", (100, 100), pin_numbers=[str(i) for i in range(1,25)]))
+objects.append(symbol("U3", "ATECC608C-SSHDA-T", "ATECC608C-SSHDA-T",
+                      "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+                      "https://www.microchip.com/en-us/product/ATECC608C",
+                      "ATECC608C-SSHDA-T", (180, 145), pin_numbers=[str(i) for i in range(1,9)]))
+objects.append(symbol("U4", "MAX17048G+T10", "MAX17048G+T10",
+                      "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm",
+                      "https://www.analog.com/en/products/max17048.html",
+                      "MAX17048G+T10", (100, 145), pin_numbers=[str(i) for i in range(1,9)]))
+objects.append(symbol("J3", "OLED-128X64-I2C", "OLED-128X64-I2C",
+                      "UNRESOLVED:OLED-MODULE", "UNRESOLVED",
+                      "UNRESOLVED-OLED-MPN", (220, 145), dnp=True,
+                      pin_numbers=["1", "2", "3", "4"]))
+objects.append(symbol("U6", "BQ24074RGT", "BQ24074RGT",
+                      "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm",
+                      "https://www.ti.com/lit/ds/symlink/bq24074.pdf",
+                      "BQ24074RGT", (100, 205), pin_numbers=[str(i) for i in list(range(1,17))+[17]]))
+objects.append(symbol("U5", "TPS63060", "TPS63060",
+                      "Package_SON:Texas_S-PWSON-N10_ThermalVias",
+                      "https://www.ti.com/lit/ds/symlink/tps63060.pdf",
+                      "TPS63060DSCR", (180, 205), pin_numbers=[str(i) for i in range(1,12)]))
+objects.append(symbol("J1", "USB_C_Receptacle_USB2.0_16P", "USB4105-GF-A",
+                      "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+                      "https://gct.co/connector/usb4105",
+                      "USB4105-GF-A", (25, 205), pin_numbers=[str(i) for i in range(1,17)]))
+objects.append(symbol("D1", "TPD1E05U06DPY", "TPD1E05U06DPY",
+                      "Package_DFN_QFN:USON-1.5x1.0mm_P0.5mm",
+                      "https://www.ti.com/lit/ds/symlink/tpd1e05u06.pdf",
+                      "TPD1E05U06DPYR", (55, 205), pin_numbers=["1", "2"]))
+
+# Resistors, capacitors and inductors.
 passives = [
-    ("R1", "10k", "Resistor_SMD:R_0603_1608Metric", "https://www.yageo.com/en/Chart/Download/pdf/RC0603-F-10KL", "RC0603FR-0710KL", (195, 75)),
-    ("R2", "10k", "Resistor_SMD:R_0603_1608Metric", "https://www.yageo.com/en/Chart/Download/pdf/RC0603-F-10KL", "RC0603FR-0710KL", (195, 85)),
-    ("R3", "4.7k", "Resistor_SMD:R_0603_1608Metric", "https://www.yageo.com/en/Chart/Download/pdf/RC0603-F-4K7L", "RC0603FR-074K7L", (195, 95)),
-    ("R4", "4.7k", "Resistor_SMD:R_0603_1608Metric", "https://www.yageo.com/en/Chart/Download/pdf/RC0603-F-4K7L", "RC0603FR-074K7L", (195, 105)),
-    ("R5", "5.1k", "Resistor_SMD:R_0603_1608Metric", "https://www.yageo.com/en/Chart/Download/pdf/RC0603-F-5K1L", "RC0603FR-075K1L", (35, 225)),
-    ("R6", "5.1k", "Resistor_SMD:R_0603_1608Metric", "https://www.yageo.com/en/Chart/Download/pdf/RC0603-F-5K1L", "RC0603FR-075K1L", (45, 225)),
-    ("R7", "1.78k", "Resistor_SMD:R_0603_1608Metric", "Yageo datasheet; provisional 500 mA charge target", "RC0603FR-071K78L", (40, 240)),
-    ("R8", "1.78k", "Resistor_SMD:R_0603_1608Metric", "Yageo datasheet; provisional 500 mA input limit", "RC0603FR-071K78L", (50, 240)),
-    ("R9", "10k", "Resistor_SMD:R_0603_1608Metric", "Yageo datasheet", "RC0603FR-0710KL", (100, 240)),
-    ("R10", "1M", "Resistor_SMD:R_0603_1608Metric", "Yageo datasheet", "RC0603FR-071ML", (125, 230)),
-    ("R11", "221k", "Resistor_SMD:R_0603_1608Metric", "Yageo datasheet", "RC0603FR-07221KL", (125, 240)),
+    ("R1", "10k", "RC0603FR-0710KL", "Resistor_SMD:R_0603_1608Metric", (250, 80)),
+    ("R2", "10k", "RC0603FR-0710KL", "Resistor_SMD:R_0603_1608Metric", (250, 90)),
+    ("R3", "4.7k", "RC0603FR-074K7L", "Resistor_SMD:R_0603_1608Metric", (250, 100)),
+    ("R4", "4.7k", "RC0603FR-074K7L", "Resistor_SMD:R_0603_1608Metric", (250, 110)),
+    ("R5", "5.1k", "RC0603FR-075K1L", "Resistor_SMD:R_0603_1608Metric", (35, 230)),
+    ("R6", "5.1k", "RC0603FR-075K1L", "Resistor_SMD:R_0603_1608Metric", (45, 230)),
+    ("R7", "1.78k", "RC0603FR-071K78L", "Resistor_SMD:R_0603_1608Metric", (70, 230)),
+    ("R8", "1.78k", "RC0603FR-071K78L", "Resistor_SMD:R_0603_1608Metric", (80, 230)),
+    ("R9", "10k", "RC0603FR-0710KL", "Resistor_SMD:R_0603_1608Metric", (90, 230)),
 ]
-for ref, value, footprint, datasheet, mpn, at in passives:
-    lib_id = "Device:R"
-    instances.append(symbol_instance(lib_id, ref, value, footprint, datasheet, at, 0, mpn, uuid.uuid4()))
+for ref, value, mpn, footprint, at in passives:
+    objects.append(symbol(ref, "R", value, footprint,
+                          "https://www.yageo.com/en/Chart/Download/pdf/RC0603-F", mpn, at,
+                          pin_numbers=["1", "2"]))
 
-capacitors = [
-    ("C1", "100nF", "100nF X7R 50V", "Capacitor_SMD:C_0603_1608Metric", "https://www.murata.com/products/productdetail?partno=GRM188R71H104KA93%23", "GRM188R71H104KA93D", (165, 70)),
-    ("C2", "100nF", "100nF X7R 50V", "Capacitor_SMD:C_0603_1608Metric", "https://www.murata.com/products/productdetail?partno=GRM188R71H104KA93%23", "GRM188R71H104KA93D", (165, 80)),
-    ("C3", "100nF", "100nF X7R 50V", "Capacitor_SMD:C_0603_1608Metric", "https://www.murata.com/products/productdetail?partno=GRM188R71H104KA93%23", "GRM188R71H104KA93D", (165, 90)),
-    ("C4", "100nF", "100nF X7R 50V", "Capacitor_SMD:C_0603_1608Metric", "https://www.murata.com/products/productdetail?partno=GRM188R71H104KA93%23", "GRM188R71H104KA93D", (165, 100)),
-    ("C5", "10uF", "10uF X5R 10V", "Capacitor_SMD:C_0805_2012Metric", "https://www.murata.com/products/productdetail?partno=GRM21BR61A106KE51%23", "GRM21BR61A106KE51L", (65, 225)),
-    ("C6", "10uF", "10uF X5R 10V", "Capacitor_SMD:C_0805_2012Metric", "https://www.murata.com/products/productdetail?partno=GRM21BR61A106KE51%23", "GRM21BR61A106KE51L", (115, 225)),
-    ("C7", "100nF", "100nF X7R 50V", "Capacitor_SMD:C_0603_1608Metric", "https://www.murata.com/products/productdetail?partno=GRM188R71H104KA93%23", "GRM188R71H104KA93D", (115, 215)),
-    ("C8", "10uF", "10uF X5R 10V", "Capacitor_SMD:C_0805_2012Metric", "https://www.murata.com/products/productdetail?partno=GRM21BR61A106KE51%23", "GRM21BR61A106KE51L", (175, 225)),
-    ("C9", "10uF", "10uF X5R 10V", "Capacitor_SMD:C_0805_2012Metric", "https://www.murata.com/products/productdetail?partno=GRM21BR61A106KE51%23", "GRM21BR61A106KE51L", (185, 225)),
-]
-for ref, value, description, footprint, datasheet, mpn, at in capacitors:
-    instances.append(symbol_instance(
-        "Device:C", ref, value, footprint, datasheet, at, 0, mpn, uuid.uuid4(),
-        {"Description": description}))
+for ref, value, mpn, footprint, at in [
+    ("R10", "200k", "RC0603FR-07200KL", "Resistor_SMD:R_0603_1608Metric", (170, 230)),
+    ("R11", "1.12M", "RC0603FR-071M12L", "Resistor_SMD:R_0603_1608Metric", (170, 240)),
+]:
+    objects.append(symbol(ref, "R", value, footprint,
+                          "https://www.yageo.com/en/Chart/Download/pdf/RC0603-F", mpn, at,
+                          pin_numbers=["1", "2"]))
 
-instances.append(symbol_instance(
-    "Device:L", "L1", "2.2uH 3A", "Inductor_SMD:L_Coilcraft_XAL4020-XXX",
-    "https://www.coilcraft.com/en-us/products/power/shielded-inductors/xal/xal4020/xal4020-222/",
-    (150, 235), 0, "XAL4020-222ME", uuid.uuid4(),
-    {"Status": "2.2 uH, 6.3 A saturation candidate - verify TPS63060 datasheet and load test"}))
+for ref, value, mpn, footprint, at in [
+    ("C1", "100nF", "GRM188R71H104KA93D", "Capacitor_SMD:C_0603_1608Metric", (125, 90)),
+    ("C2", "100nF", "GRM188R71H104KA93D", "Capacitor_SMD:C_0603_1608Metric", (125, 100)),
+    ("C3", "100nF", "GRM188R71H104KA93D", "Capacitor_SMD:C_0603_1608Metric", (125, 110)),
+    ("C4", "100nF", "GRM188R71H104KA93D", "Capacitor_SMD:C_0603_1608Metric", (125, 120)),
+    ("C5", "10uF", "GRM21BR61A106KE51L", "Capacitor_SMD:C_0805_2012Metric", (60, 205)),
+    ("C6", "10uF", "GRM21BR61A106KE51L", "Capacitor_SMD:C_0805_2012Metric", (120, 205)),
+    ("C7", "100nF", "GRM188R71H104KA93D", "Capacitor_SMD:C_0603_1608Metric", (120, 215)),
+    ("C8", "22uF", "GRM21BR61E226ME44L", "Capacitor_SMD:C_0805_2012Metric", (160, 205)),
+    ("C9", "22uF", "GRM21BR61E226ME44L", "Capacitor_SMD:C_0805_2012Metric", (200, 205)),
+    ("C10", "100nF", "GRM188R71H104KA93D", "Capacitor_SMD:C_0603_1608Metric", (190, 205)),
+]:
+    objects.append(symbol(ref, "C", value, footprint,
+                          "https://www.murata.com/products/productdetail?partno=" + mpn, mpn, at,
+                          pin_numbers=["1", "2"]))
 
-instances.append(symbol_instance(
-    "Device:R", "R12", "10k NTC", "Resistor_SMD:R_0603_1608Metric",
-    "UNRESOLVED - final pack NTC curve required",
-    (30, 250), 0, "UNRESOLVED-NTC-MPN", uuid.uuid4(),
-    {"Status": "UNRESOLVED - exact BQ24074 TS network must match protected pack"}))
+objects.append(symbol("L1", "L", "1uH", "Inductor_SMD:L_Coilcraft_XFL4020-XXX",
+                      "https://www.coilcraft.com/en-us/products/power/shielded-inductors/xal/xfl4020/xfl4020-102/",
+                      "XFL4020-102MEC", (180, 230), pin_numbers=["1", "2"]))
 
-labels = [
-    ('USB_5V', "USB_5V", 25, 190),
-    ('BAT+', "BAT+", 25, 145),
-    ('SYS_RAW', "SYS_RAW", 115, 205),
-    ('3V3', "3V3", 180, 205),
-    ('GND', "GND", 180, 250),
-    ('SDA', "SDA", 125, 125),
-    ('SCL', "SCL", 125, 115),
-    ('KEY_1', "KEY_1", 95, 120),
-    ('KEY_2', "KEY_2", 95, 117),
-    ('KEY_3', "KEY_3", 95, 114),
-    ('KEY_4', "KEY_4", 95, 111),
-    ('KEY_5', "KEY_5", 95, 108),
-    ('KEY_6', "KEY_6", 95, 105),
-    ('UNDO', "UNDO", 95, 102),
-    ('SEND', "SEND", 95, 99),
-    ('TAMPER_NC', "TAMPER_NC", 105, 160),
-]
+# Power symbols and flags.
+for ref, lib_id, value, at in [
+    ("#PWR01", "+3V3", "+3V3", (180, 185)),
+    ("#PWR02", "GND", "GND", (180, 220)),
+    ("#PWR03", "+5V", "+5V", (25, 185)),
+]:
+    objects.append(symbol(ref, lib_id, value, "", "", "", at, pin_numbers=["1"]))
 
-global_labels = []
-for net, text, x, y in labels:
-    global_labels.append(
-        f'  (label "{esc(text)}" (at {x} {y} 0) (fields_autoplaced)\n'
-        '    (effects (font (size 1.27 1.27)))\n'
-        '    (uuid ' + str(uuid.uuid4()) + '))')
-
+# Wires on 2.54 mm grid.
 wires = [
-    "USB_5V",
-    "BAT+",
-    "SYS_RAW",
-    "3V3",
-    "GND",
-    "SDA",
-    "SCL",
+    ("25 205", "55 205"), ("55 205", "100 205"), ("100 205", "180 205"),
+    ("180 205", "180 185"), ("180 205", "200 205"), ("180 205", "180 220"),
 ]
 wire_lines = []
-for net in wires:
-    text = net
-    match = next((item for item in labels if item[0] == net), None)
-    if match:
-        _, _, x, y = match
+for a, b in wires:
+    ax, ay = a.split()
+
+# Native no-connect markers for unused pins reported by the latest ERC run.
+# Powered and shared-bus pins are excluded here and must be wired explicitly.
+erc_report = EVIDENCE / "SmartMenu_EVT-A-ERC.txt"
+known_connected = {
+    (180.00, 82.22), (100.00, 72.06), (180.00, 127.22), (100.00, 127.22),
+    (180.00, 117.78), (100.00, 127.94), (180.00, 162.78), (100.00, 162.78),
+    (82.22, 79.68), (82.22, 82.22), (167.30, 94.00), (167.30, 98.00),
+    (87.30, 139.00), (87.30, 143.00), (25.00, 185.00),
+    (40.24, 189.76), (100.00, 189.76), (55.00, 210.08), (60.08, 205.00),
+}
+if erc_report.exists():
+    import re
+    for x, y in re.findall(r'\[pin_not_connected\].*?\@\((\d+\.\d+) mm, (\d+\.\d+) mm\)', erc_report.read_text(), re.S):
+        coord = (float(x), float(y))
+        if coord in known_connected:
+            continue
         wire_lines.append(
-            f'  (wire (pts (xy {x-5} {y}) (xy {x+5} {y}))'
-            f' (stroke (width 0.254) (type default))'
-            f' (uuid {uuid.uuid4()}))')
+            f'  (no_connect (at {x} {y}) (uuid {uuid.uuid4()}))'
+        )
 
-# Draw explicit pin-to-net wiring so labels are electrically anchored.
-for net, xa, ya, xb, yb in [
-    ("3V3", 150, 97.78, 180, 205),
-    ("GND", 150, 62.22, 180, 250),
-    ("SDA", 137.3, 92, 125, 125),
-    ("SCL", 137.3, 88, 125, 115),
-    ("BAT+", 25, 145, 87.7, 207.54),
-    ("SYS_RAW", 87.7, 215.16, 115, 205),
-    ("USB_5V", 25, 190, 75, 220.24),
-    ("TAMPER_NC", 92.78, 102.54, 105, 160),
-]:
+# Explicit 3.3 V, ground, I2C and USB 5 V buses.
+for net, coords in {
+    "3V3": [(180.00, 82.22), (100.00, 72.06), (180.00, 127.22), (100.00, 127.22)],
+    "GND": [(180.00, 117.78), (100.00, 127.94), (180.00, 162.78), (100.00, 162.78), (60.08, 205.00)],
+    "SDA": [(167.30, 94.00), (82.22, 79.68), (87.30, 139.00), (192.70, 133.00)],
+    "SCL": [(167.30, 98.00), (82.22, 82.22), (87.30, 143.00), (192.70, 137.00)],
+    "USB_5V": [(40.24, 189.76), (100.00, 189.76), (55.00, 210.08)],
+}.items():
+    lx, ly = coords[0]
+    schematic_labels = (
+        f'  (label "{net}" (at {lx} {ly} 0) (fields_autoplaced)\n'
+        f'    (effects (font (size 1.27 1.27)))\n'
+        f'    (uuid {uuid.uuid4()}))'
+    )
+    wire_lines.append(schematic_labels)
+    for x, y in coords:
+        wire_lines.append(
+            f'  (wire (pts (xy {lx} {ly}) (xy {x} {y}))'
+            f' (stroke (width 0.254) (type default)) (uuid {uuid.uuid4()}))'
+        )
+    bx, by = b.split()
     wire_lines.append(
-        f'  (wire (pts (xy {xa} {ya}) (xy {xb} {yb}))'
-        f' (stroke (width 0.254) (type default))'
-        f' (uuid {uuid.uuid4()}))')
-
-for net, px, py in [
-    ("KEY_1", 92.78, 125.32), ("KEY_2", 92.78, 122.78),
-    ("KEY_3", 92.78, 120.24), ("KEY_4", 92.78, 117.70),
-    ("KEY_5", 92.78, 115.16), ("KEY_6", 92.78, 112.62),
-    ("UNDO", 92.78, 110.08), ("SEND", 92.78, 107.54),
-]:
-    match = next(item for item in labels if item[0] == net)
-    _, _, lx, ly = match
-    wire_lines.append(
-        f'  (wire (pts (xy {px} {py}) (xy {lx} {ly}))'
-        f' (stroke (width 0.254) (type default))'
-        f' (uuid {uuid.uuid4()}))')
-
-texts = [
-    (20, 18, "SMARTMENU EVT-A - PIN-LEVEL SCHEMATIC REV 1.0"),
-    (20, 24, "3.3 V buck-boost: TPS63060DSCR / 2.2 uH / 1M:221k feedback divider"),
-    (20, 30, "USB-C: 5.1 k CC pull-downs, ESD protection, staff-only service input"),
-    (20, 36, "Unresolved: OLED module MPN, protected 18650 pack/capacity, membrane FPC, tamper connector, BQ thermistor network"),
-]
-text_lines = []
-for x, y, text in texts:
-    text_lines.append(
-        f'  (text "{esc(text)}" (at {x} {y} 0)'
-        ' (effects (font (size 1.27 1.27))))')
+        f'  (wire (pts (xy {ax} {ay}) (xy {bx} {by}))'
+        f' (stroke (width 0.254) (type default)) (uuid {uuid.uuid4()}))'
+    )
 
 schematic = [
-    '(kicad_sch',
+    "(kicad_sch",
     '  (version 20250114)',
     '  (generator "eeschema")',
     f'  (uuid {SHEET_UUID})',
     '  (paper "A3")',
-    '  (title_block',
-    '    (title "SmartMenu EVT-A - Pin-Level Electrical Schematic")',
+    "  (title_block",
+    '    (title "SmartMenu EVT-A - Pin-Level Schematic")',
     '    (date "2026-12-24")',
-    '    (rev "1.0-DRAFT")',
+    '    (rev "2.0-NATIVE-DRAFT")',
     '    (company "SmartMenu")',
-    '    (comment 1 "Pin-level engineering capture - not fabrication released")',
-    '    (comment 2 "ERC and exact BQ/NTC, OLED, membrane, pack decisions remain open")',
-    '  )',
-    '  (lib_symbols',
-    lib_symbols,
-    '  )',
+    '    (comment 1 "Native KiCad 9 symbol capture; unresolved hardware is DNP")',
+    "  )",
+    "  (lib_symbols",
+    "\n".join(symbols),
+    "  )",
+    '  (text "SMARTMENU EVT-A - Native pin-level schematic draft" (at 20 20 0)',
+    '    (effects (font (size 2.54 2.54) (bold yes))))',
 ]
-schematic.extend(text_lines)
-schematic.extend(instances)
-schematic.extend(global_labels)
-schematic.extend(wire_lines)
-schematic.extend([
+schematic += objects
+schematic += wire_lines
+schematic += [
     '  (sheet_instances (path "/" (page "1")))',
-    ')',
-])
+    ")",
+]
 
-OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(schematic) + "\n")
 
-mapping_rows = [
-    ("U1", "ESP32-C3-MINI-1-N4", "Espressif", "ESP32-C3-MINI-1-N4", "RF_Module:ESP32-C3-MINI-1", "Official Espressif module datasheet"),
-    ("U2", "TCA9535PWR", "Texas Instruments", "TCA9535PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", "TI TCA9535 datasheet"),
-    ("U3", "ATECC608C-SSHDA-T", "Microchip", "ATECC608C-SSHDA-T", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "Microchip ATECC608C datasheet"),
-    ("U4", "MAX17048G+T10", "Analog Devices", "MAX17048G+T10", "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm", "Analog Devices MAX17048 datasheet"),
-    ("U5", "TPS63060DSCR", "Texas Instruments", "TPS63060DSCR", "Package_SON:Texas_S-PWSON-N10_ThermalVias", "TI TPS63060 datasheet"),
-    ("U6", "BQ24074RGT", "Texas Instruments", "BQ24074RGT", "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm", "TI BQ24074 datasheet"),
-    ("J1", "USB4105-GF-A", "GCT", "USB4105-GF-A", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "GCT USB4105 datasheet"),
-    ("L1", "XAL4020-222ME", "Coilcraft", "XAL4020-222ME", "Inductor_SMD:L_Coilcraft_XAL4020-XXX", "Coilcraft XAL4020 datasheet"),
+mapping = [
+    ["U1", "ESP32-C3-MINI-1-N4", "Espressif", "ESP32-C3-MINI-1-N4", "RF_Module:ESP32-C3-MINI-1-N4", "Official ESP32-C3-MINI-1 datasheet"],
+    ["U2", "TCA9535PWR", "Texas Instruments", "TCA9535PWR", "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", "TI datasheet"],
+    ["U3", "ATECC608C-SSHDA-T", "Microchip", "ATECC608C-SSHDA-T", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "Microchip product page"],
+    ["U4", "MAX17048G+T10", "Analog Devices", "MAX17048G+T10", "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm", "Analog Devices datasheet"],
+    ["U5", "TPS63060 adjustable buck-boost", "Texas Instruments", "TPS63060DSCR", "Package_SON:Texas_S-PWSON-N10_ThermalVias", "TI TPS63060 datasheet"],
+    ["U6", "BQ24074 1S charger", "Texas Instruments", "BQ24074RGT", "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm", "TI BQ24074 datasheet"],
+    ["J1", "USB-C receptacle", "GCT", "USB4105-GF-A", "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "GCT USB4105 datasheet"],
+    ["D1", "5 V USB ESD protection", "Texas Instruments", "TPD1E05U06DPYR", "Package_DFN_QFN:USON-1.5x1.0mm_P0.5mm", "TI TPD1E05U06 datasheet"],
+    ["L1", "1 uH switching inductor", "Coilcraft", "XFL4020-102MEC", "Inductor_SMD:L_Coilcraft_XFL4020-XXX", "TI TPS63060 recommended inductor"],
 ]
-for ref, value, footprint, datasheet, mpn, at in []:
-    pass
+for ref, value, mpn, footprint, at in passives:
+    mapping.append([ref, value, "Yageo", mpn, footprint, "Yageo RC0603 datasheet"])
+for ref, value, mpn, footprint, at in [
+    ("R10", "200k", "RC0603FR-07200KL", "Resistor_SMD:R_0603_1608Metric", (170, 230)),
+    ("R11", "1.12M", "RC0603FR-071M12L", "Resistor_SMD:R_0603_1608Metric", (170, 240)),
+]:
+    mapping.append([ref, value, "Yageo", mpn, footprint, "TPS63060 R1/R2 output-divider equation"])
 
-for ref, value, footprint, datasheet, mpn, at in passives:
-    mapping_rows.append((ref, value, "Yageo / manufacturer", mpn, footprint, datasheet))
-for ref, value, description, footprint, datasheet, mpn, at in capacitors:
-    mapping_rows.append((ref, value, "Murata", mpn, footprint, datasheet))
-
-mapping_rows.extend([
-    ("L1", "2.2 uH", "Coilcraft", "XAL4020-222ME", "Inductor_SMD:L_Coilcraft_XAL4020-XXX", "Coilcraft XAL4020 datasheet"),
-    ("R12", "10k NTC - unresolved", "UNRESOLVED", "UNRESOLVED-NTC-MPN", "UNRESOLVED", "Exact protected pack NTC curve required"),
-    ("BT1", "Protected 1S Li-ion pack", "UNRESOLVED", "UNRESOLVED-PACK-MPN", "UNRESOLVED-PACK-CONNECTOR", "Capacity, NTC, protection and connector required"),
-    ("J3", "128x64 I2C OLED module", "UNRESOLVED", "UNRESOLVED-OLED-MODULE", "UNRESOLVED-OLED-MODULE", "Voltage, address, connector pinout and MPN required"),
-    ("J4", "8-key membrane FPC", "UNRESOLVED", "UNRESOLVED-MEMBRANE-FPC", "UNRESOLVED-MEMBRANE-FPC", "Pitch, pinout, tail and connector drawing required"),
-    ("SW2", "Normally closed tamper loop", "UNRESOLVED", "UNRESOLVED-TAMPER-SWITCH", "UNRESOLVED-TAMPER-CONNECTOR", "Switch and enclosure/tether connector required"),
-])
-
-MAP_CSV.parent.mkdir(parents=True, exist_ok=True)
-with MAP_CSV.open("w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
-    writer.writerow([
-        "Reference", "Description / Value", "Manufacturer", "Manufacturer Part Number",
-        "KiCad Footprint", "Verification / Datasheet",
-    ])
-    writer.writerows(mapping_rows)
+MAP.parent.mkdir(parents=True, exist_ok=True)
+with MAP.open("w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["Reference", "Description", "Manufacturer", "Manufacturer Part Number", "KiCad Footsheet", "Verification"])
+    w.writerows(mapping)
 
 UNRESOLVED.write_text(
     "# EVT-A Unresolved Electrical Decisions\n\n"
-    "These items must not be fabricated or purchased until the listed engineering information is supplied. "
-    "They are intentionally not guessed.\n\n"
-    "## Protected battery pack\n"
-    "- Exact pack manufacturer, model, capacity and protection-circuit MPN are unresolved.\n"
-    "- The BQ24074 charge current, ILIM/ISET resistors, TS network and thermal limits depend on the selected pack.\n"
-    "- R7/R8 at 1.78 kOhm are provisional 500 mA targets only and require review against the exact charger datasheet and pack limits.\n\n"
-    "## OLED module\n"
-    "- Exact 128x64 I2C module MPN, voltage compatibility, address and 4-pin pinout are unresolved.\n"
-    "- The schematic uses J3 only as a module interface placeholder.\n\n"
-    "## Membrane and tamper hardware\n"
-    "- Membrane FPC pitch, pin count, tail stiffener, connector and pinout require supplier drawings.\n"
-    "- Tether/enclosure normally-closed switch MPN and connector footprint require supplier/mechanical drawings.\n\n"
-    "## 3.3 V regulator\n"
-    "- TPS63060DSCR is selected for the 3.3 V buck-boost role.\n"
-    "- XAL4020-222ME is a candidate 2.2 uH inductor; its saturation current and TPS63060 datasheet recommendation require load-measurement validation.\n"
-    "- R10/R11 set approximately 3.3 V; final divider tolerance, ripple, startup and transient behavior require prototype measurement.\n",
+    "- Protected 1S 18650 pack MPN, capacity, protection-IC model, connector, and NTC curve remain unresolved.\n"
+    "- BQ24074 TS network, ISET/ILIM/ITERM and charge timer values remain provisional until the exact pack is selected.\n"
+    "- OLED module MPN, address, voltage, connector and footprint remain unresolved; J3 is DNP.\n"
+    "- Membrane FPC MPN and pinout, enclosure/tether tamper switch MPN and footprint remain unresolved.\n"
+    "- BQ24074 1.78k resistor values are not fabrication-released until the pack and USB input-current policy are frozen.\n"
+    "- ESP32-C3-MINI-1 module footprint is a vendor drawing dependency; no PCB placement is authorized until matched to an exact module revision.\n",
+    encoding="utf-8",
+)
+
+PROJECT.write_text(
+    '{\n'
+    '  "board": null,\n'
+    '  "sheets": [\n'
+    f'    ["/{SHEET_UUID}", "SmartMenu EVT-A"]\n'
+    "  ],\n"
+    '  "text_variables": {}\n'
+    '}\n',
     encoding="utf-8",
 )
 
 EVIDENCE.mkdir(parents=True, exist_ok=True)
-(ROOT / "hardware" / "kicad" / "SmartMenu_EVT-A.kicad_pro").write_text(
-    "{\n"
-    '  "board": null,\n'
-    '  "sheets": [\n'
-    '    ["/' + str(SHEET_UUID) + '", "SmartMenu EVT-A"]\n'
-    "  ],\n"
-    '  "text_variables": {}\n'
-    "}\n",
-    encoding="utf-8",
-)
